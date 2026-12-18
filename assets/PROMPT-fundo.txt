@@ -1,0 +1,5 @@
+Generated with built-in image_gen.
+
+Wide 16:9 background asset for a clean writing application. A tranquil forest with tall tree trunks and soft sunlight gently filtering through the canopy. Fine monochrome halftone stipple illustration on pale ivory, subdued warm gray-green ink. CRITICAL: uniform low contrast and nearly even tonal density across the WHOLE frame. Tree trunks are pale gray, never dark; sunlight is only faint pale diagonal strokes, no bright sun disk, no white glowing gaps, no dark foliage masses, no deep shadows, no vignette, no large tonal differences anywhere. All tones restricted to a very narrow light gray-green and off-white range. Delicate recognizable woodland depth, airy but evenly lit. No people, text, logos, borders or UI. This image sits behind readable text in an app, so keep it subtle and balanced.
+
+Integrated at 24% opacity over the existing grid.

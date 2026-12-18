@@ -1,0 +1,14 @@
+/* Native private storage and system document export. Loaded before the app. */
+'use strict';
+(function(){
+ const native=window.PermutaAndroid,originalFetch=window.fetch.bind(window);let failedRead=false;
+ if(!native)return;
+ const pendingWrites=new Map();let writeId=0;
+ window.permutaStorageDone=(token,result)=>{const resolve=pendingWrites.get(token);if(resolve){pendingWrites.delete(token);resolve(result)}};
+ function writeAsync(content){if(typeof native.writeStateAsync!=='function')return Promise.resolve(JSON.parse(native.writeState(content)));return new Promise((resolve,reject)=>{const token=String(++writeId);pendingWrites.set(token,resolve);try{native.writeStateAsync(token,content)}catch(error){pendingWrites.delete(token);reject(error)}})}
+
+ window.fetch=async function(input,options={}){const url=new URL(typeof input==='string'?input:input.url,location.href);if(url.origin!==location.origin||url.pathname!=='/api/state')return originalFetch(input,options);
+  try{let result;if((options.method||'GET').toUpperCase()==='PUT'){if(failedRead)throw Error('Preserve os dados: o salvamento está bloqueado.');result=await writeAsync(String(options.body||''))}else{result=JSON.parse(native.readState());if(result.error)failedRead=true}if(result.error)throw Error(result.error);return new Response(JSON.stringify(result),{status:200,headers:{'Content-Type':'application/json'}})}catch(error){if(failedRead)alert(error.message);return new Response(JSON.stringify({error:error.message}),{status:500})}
+ };
+ window.androidExport=async function(data,name,type){const blob=new Blob([data],{type:type||'application/json'});const src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)});native.exportFile(name,type||'application/json',src.slice(src.indexOf(',')+1))};
+})();

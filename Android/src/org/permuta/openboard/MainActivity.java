@@ -1,0 +1,125 @@
+package org.permuta.openboard;
+
+import android.app.*;
+import android.os.*;
+import android.content.*;
+import android.graphics.Color;
+import android.net.Uri;
+import android.util.AtomicFile;
+import android.util.Base64;
+import android.view.*;
+import android.webkit.*;
+import android.widget.*;
+import org.json.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
+public class MainActivity extends Activity {
+    private static final String HOST="appassets.androidplatform.net";
+    private WebView web;
+    private ValueCallback<Uri[]> chooser;
+    private byte[] exportBytes;
+    private final Object stateLock=new Object();
+    private AtomicFile state;
+    private File previous;
+    private boolean storageBlocked=false;
+
+    @Override public void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        state=new AtomicFile(new File(getFilesDir(),"biblioteca.json"));
+        previous=new File(getFilesDir(),"biblioteca-anterior.json");
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
+        WindowManager.LayoutParams windowParams=getWindow().getAttributes();windowParams.preferredRefreshRate=60f;getWindow().setAttributes(windowParams);
+        FrameLayout root=new FrameLayout(this);
+        root.setBackgroundColor(Color.WHITE);
+        root.setOnApplyWindowInsetsListener((v,insets)->{
+            if(Build.VERSION.SDK_INT>=30){android.graphics.Insets cutout=insets.getInsets(WindowInsets.Type.displayCutout()),keyboard=insets.getInsets(WindowInsets.Type.ime());v.setPadding(cutout.left,cutout.top,cutout.right,Math.max(cutout.bottom,keyboard.bottom));}
+            else v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
+            return insets;
+        });
+        web=new WebView(this);if(Build.VERSION.SDK_INT>=33){web.setAutoHandwritingEnabled(false);root.setAutoHandwritingEnabled(false);}root.addView(web,new FrameLayout.LayoutParams(-1,-1));setContentView(root);
+        WebSettings settings=web.getSettings();
+        settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);settings.setAllowContentAccess(true);
+        settings.setAllowFileAccessFromFileURLs(false);settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setSupportZoom(false);settings.setBuiltInZoomControls(false);settings.setDisplayZoomControls(false);
+        settings.setUseWideViewPort(true);settings.setLoadWithOverviewMode(true);
+        settings.setTextZoom(100);settings.setMediaPlaybackRequiresUserGesture(true);
+        web.addJavascriptInterface(new StorageBridge(),"PermutaAndroid");
+        web.setOnTouchListener((v,event)->{if(event.getPointerCount()>0&&(event.getActionMasked()==android.view.MotionEvent.ACTION_DOWN||event.getToolType(0)==android.view.MotionEvent.TOOL_TYPE_STYLUS||event.getToolType(0)==android.view.MotionEvent.TOOL_TYPE_ERASER))v.requestUnbufferedDispatch(event);return false;});
+        web.setWebViewClient(new WebViewClient(){
+            @Override public void onPageFinished(WebView view,String url){runPerformanceCheck();}
+
+            @Override public void onReceivedHttpError(WebView view,WebResourceRequest request,WebResourceResponse response){android.util.Log.e("PermutaAssets","HTTP "+response.getStatusCode()+" "+request.getUrl());}
+            @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError error){android.util.Log.e("PermutaAssets","Web error "+error.getErrorCode()+" "+error.getDescription()+" "+request.getUrl());}
+            @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){return !isLocal(request.getUrl());}
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
+                Uri uri=request.getUrl();if(!isLocal(uri)){android.util.Log.e("PermutaAssets","Blocked resource: "+uri);return response(403,"Forbidden","text/plain",new byte[0]);}
+                String path=uri.getPath();if("/".equals(path))path="/index.html";
+                Map<String,String> types=new HashMap<>();types.put("index.html","text/html");types.put("app.js","text/javascript");types.put("geometry.js","text/javascript");types.put("style.css","text/css");types.put("android-storage.js","text/javascript");types.put("android-ui.js","text/javascript");types.put("android-navigation.js","text/javascript");types.put("android.css","text/css");
+                String name=path.startsWith("/")?path.substring(1):path;
+                if(!types.containsKey(name))return response(404,"Not Found","text/plain",new byte[0]);
+                try(InputStream in=getAssets().open(name)){return response(200,"OK",types.get(name),readAll(in));}catch(Exception ex){android.util.Log.e("PermutaAssets","Cannot open asset "+name,ex);return response(404,"Not Found","text/plain",new byte[0]);}
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient(){
+            @Override public boolean onConsoleMessage(ConsoleMessage message){if(message.messageLevel()==ConsoleMessage.MessageLevel.ERROR)android.util.Log.e("PermutaJS",message.message()+" at "+message.lineNumber());return true;}
+            @Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> callback,FileChooserParams params){
+                if(chooser!=null)chooser.onReceiveValue(null);chooser=callback;
+                boolean images=false;String[] accepted=params.getAcceptTypes();if(accepted!=null)for(String type:accepted)if(type!=null&&type.startsWith("image/"))images=true;
+                if(images&&openGallery())return true;
+                Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType(images?"image/*":"*/*");
+                try{startActivityForResult(intent,101);}catch(Exception e){chooser.onReceiveValue(null);chooser=null;message("Não foi possível abrir o seletor de arquivos.");}return true;
+            }
+            @Override public boolean onJsAlert(WebView view,String url,String text,JsResult result){new AlertDialog.Builder(MainActivity.this).setMessage(text).setPositiveButton("OK",(d,w)->result.confirm()).setOnCancelListener(d->result.cancel()).show();return true;}
+        });
+        if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,()->handleBack());
+        web.loadUrl("https://"+HOST+"/index.html");
+        getWindow().getDecorView().post(this::enterImmersiveMode);
+    }
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);runPerformanceCheck();}
+    private void runPerformanceCheck(){if(!getIntent().getBooleanExtra("permutaPerformance",false))return;String file="navigation".equals(getIntent().getStringExtra("permutaPerformanceMode"))?"navigation-check.js":"performance-check.js";getIntent().removeExtra("permutaPerformance");web.postDelayed(()->{try(InputStream in=getAssets().open(file)){web.evaluateJavascript(new String(readAll(in),StandardCharsets.UTF_8),null);}catch(Exception ex){android.util.Log.e("PermutaPerf","Benchmark unavailable",ex);}},1200);}
+    private boolean openGallery(){
+        // Samsung Gallery exposes its own album browser through ACTION_PICK.
+        if("samsung".equalsIgnoreCase(Build.MANUFACTURER)){
+            Intent gallery=new Intent(Intent.ACTION_PICK,android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);gallery.setType("image/*");gallery.setPackage("com.sec.android.gallery3d");gallery.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            try{startActivityForResult(gallery,101);return true;}catch(ActivityNotFoundException ignored){}
+        }
+        Intent picker=new Intent(Build.VERSION.SDK_INT>=33?android.provider.MediaStore.ACTION_PICK_IMAGES:Intent.ACTION_PICK);picker.setType("image/*");picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try{startActivityForResult(picker,101);return true;}catch(ActivityNotFoundException ignored){return false;}
+    }
+    private void enterImmersiveMode(){
+        if(Build.VERSION.SDK_INT>=30){WindowInsetsController controller=getWindow().getInsetsController();if(controller!=null){controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);controller.hide(WindowInsets.Type.systemBars());}}
+        else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+    @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused)enterImmersiveMode();}
+    @Override protected void onResume(){super.onResume();getWindow().getDecorView().post(this::enterImmersiveMode);}
+    private boolean isLocal(Uri uri){return "https".equals(uri.getScheme())&&HOST.equals(uri.getHost());}
+    private WebResourceResponse response(int status,String reason,String mime,byte[] bytes){Map<String,String> headers=new HashMap<>();headers.put("Cache-Control","no-store");headers.put("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'");return new WebResourceResponse(mime,"UTF-8",status,reason,headers,new ByteArrayInputStream(bytes));}
+    private static byte[] readAll(InputStream input)throws IOException{ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[32768];int n;while((n=input.read(buffer))!=-1)out.write(buffer,0,n);return out.toByteArray();}
+    private String validateState(String json)throws Exception{JSONObject data=new JSONObject(json);if(data.optInt("version")!=1||!(data.opt("books") instanceof JSONArray))throw new IOException("Biblioteca inválida");return json;}
+    private String readLibrary()throws Exception{try(InputStream in=state.openRead()){return validateState(new String(readAll(in),StandardCharsets.UTF_8));}}
+    private String error(String message){JSONObject value=new JSONObject();try{value.put("error",message);}catch(Exception ignored){}return value.toString();}
+    public class StorageBridge {
+        @JavascriptInterface public String readState(){synchronized(stateLock){
+            try{if(!state.getBaseFile().exists()&&!new File(state.getBaseFile().getPath()+".bak").exists())return "{\"version\":1,\"books\":[]}";return readLibrary();}
+            catch(Exception ex){try(InputStream in=new FileInputStream(previous)){String recovered=validateState(new String(readAll(in),StandardCharsets.UTF_8));FileOutputStream repair=null;try{repair=state.startWrite();repair.write(recovered.getBytes(StandardCharsets.UTF_8));state.finishWrite(repair);}catch(Exception failure){if(repair!=null)state.failWrite(repair);throw failure;}return recovered;}catch(Exception recovery){storageBlocked=true;return error("Não foi possível recuperar os quadros. Não reinstale o aplicativo; preserve seus dados.");}}
+        }}
+        @JavascriptInterface public void writeStateAsync(String token,String json){new Thread(()->{String result=writeState(json);runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())web.evaluateJavascript("window.permutaStorageDone&&window.permutaStorageDone("+JSONObject.quote(token)+","+result+")",null);});},"Permuta-save").start();}
+        @JavascriptInterface public String writeState(String json){synchronized(stateLock){if(storageBlocked)return error("Salvamento bloqueado para preservar os dados existentes.");FileOutputStream out=null;try{validateState(json);if(state.getBaseFile().exists()){String last=readLibrary();AtomicFile backup=new AtomicFile(previous);FileOutputStream old=null;try{old=backup.startWrite();old.write(last.getBytes(StandardCharsets.UTF_8));backup.finishWrite(old);}catch(Exception failure){if(old!=null)backup.failWrite(old);throw failure;}}out=state.startWrite();out.write(json.getBytes(StandardCharsets.UTF_8));state.finishWrite(out);return "{\"saved\":true}";}catch(Exception ex){if(out!=null)state.failWrite(out);return error("Não foi possível salvar os quadros.");}}}
+        @JavascriptInterface public void exportFile(String name,String mime,String encoded){try{byte[] data=Base64.decode(encoded,Base64.DEFAULT);runOnUiThread(()->{if(exportBytes!=null){message("Conclua a exportação anterior.");return;}exportBytes=data;Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType(mime!=null&&mime.contains("/")?mime:"application/octet-stream");intent.putExtra(Intent.EXTRA_TITLE,name.replaceAll("[\\\\/:*?\"<>|]","_"));try{startActivityForResult(intent,102);}catch(Exception e){exportBytes=null;message("Não foi possível exportar.");}});}catch(Exception e){message("Não foi possível preparar o backup.");}}
+        @JavascriptInterface public void copyObjects(String text){if(text==null||!text.startsWith("PERMUTA_OPENBOARD_OBJECTS_V1\n")||text.length()>400000)return;runOnUiThread(()->{try{android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);clipboard.setPrimaryClip(ClipData.newPlainText("Permuta Openboard",text));}catch(Exception ex){android.util.Log.e("PermutaClipboard","Copy failed",ex);}});}
+        @JavascriptInterface public String readObjectsClipboard(){try{android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);ClipData clip=clipboard.getPrimaryClip();if(clip==null||clip.getItemCount()==0||clip.getItemAt(0).getText()==null)return "";String text=clip.getItemAt(0).getText().toString();return text.startsWith("PERMUTA_OPENBOARD_OBJECTS_V1\n")?text:"";}catch(Exception ex){return "";}}
+        @JavascriptInterface public void closeApp(){runOnUiThread(()->MainActivity.this.finish());}
+    }
+    private void message(String text){runOnUiThread(()->Toast.makeText(this,text,Toast.LENGTH_LONG).show());}
+    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==101&&chooser!=null){chooser.onReceiveValue(result==RESULT_OK&&data!=null&&data.getData()!=null?new Uri[]{data.getData()}:null);chooser=null;}if(request==102){byte[] bytes=exportBytes;exportBytes=null;if(result==RESULT_OK&&data!=null&&bytes!=null){Uri uri=data.getData();new Thread(()->{try(OutputStream out=getContentResolver().openOutputStream(uri)){if(out==null)throw new IOException();out.write(bytes);message("Backup salvo.");}catch(Exception e){message("Falha ao salvar o backup.");}},"Permuta-export").start();}}}
+    @Override protected void onPause(){web.evaluateJavascript("if(typeof persist==='function')persist(true)",null);super.onPause();}
+    private void handleBack(){web.evaluateJavascript("window.permutaAndroidBack?window.permutaAndroidBack():false",null);}
+    @Override public void onBackPressed(){handleBack();}
+    @Override protected void onDestroy(){if(chooser!=null)chooser.onReceiveValue(null);web.removeJavascriptInterface("PermutaAndroid");web.destroy();super.onDestroy();}
+}

@@ -1,0 +1,8 @@
+// Copies only application source; never copies notebooks or browser profiles.
+const fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),web=path.join(__dirname,'web');
+for(const file of ['app.js','geometry.js','style.css'])fs.copyFileSync(path.join(root,file),path.join(web,file));
+let html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+html=html.replace('<script src="app.js"></script>','<script src="android-storage.js"></script><script src="app.js"></script><script src="android-ui.js"></script><script src="android-navigation.js"></script>').replace('</head>','<link rel="stylesheet" href="android.css"></head>');
+fs.writeFileSync(path.join(web,'index.html'),html);
+console.log('Fontes sincronizadas para Android/web. Nenhum dado pessoal copiado.');
