@@ -1,0 +1,17 @@
+dados/
+Android/keystore/
+Android/.tools/
+Android/build/
+Android/entrega/
+Compartilhar/
+Permuta Openboard - Compartilhar/
+tests/.*/
+*.zip
+*.apk
+*.p12
+*.jks
+*.keystore
+*.lnk
+*.previous.exe
+*.next.exe
+__pycache__/

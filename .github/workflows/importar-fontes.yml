@@ -1,0 +1,59 @@
+name: Importar fontes publicadas
+on:
+  push:
+    paths:
+      - '.github/workflows/importar-fontes.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recuperar fontes verificadas sem dados pessoais
+        shell: python
+        run: |
+          import hashlib, io, pathlib, shutil, urllib.request, zipfile
+          root = pathlib.Path.cwd()
+          if (root / "Android/AndroidManifest.xml").exists():
+              print("Fontes já importadas; nenhuma alteração.")
+          else:
+              url = "https://github.com/PERMUTAmat/Permuta-openboard/releases/download/v0.1.38/Permuta-Openboard-Codigo-Fonte-0.1.38.zip"
+              data = urllib.request.urlopen(url, timeout=120).read()
+              assert hashlib.sha256(data).hexdigest() == "6e5aa25fe83e1a78ff13b9dc75cdc84ea0cb2830df7a92a6109c5c9672f7daba", "SHA-256 incorreto"
+              prefix = "Permuta-Openboard-Codigo-Fonte-0.1.38/"
+              with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                  for entry in archive.infolist():
+                      assert entry.filename.startswith(prefix), "Prefixo inválido"
+                      name = entry.filename[len(prefix):]
+                      if not name or entry.is_dir():
+                          continue
+                      path = pathlib.PurePosixPath(name)
+                      assert not path.is_absolute() and ".." not in path.parts and "\\" not in name and ":" not in name
+                      assert not any(p.lower() in {"dados", "keystore", ".tools", ".git"} for p in path.parts)
+                      assert path.suffix.lower() not in {".p12", ".jks", ".keystore"}
+                      if name in {"README.md", ".gitignore"} or path.parts[0] == ".github":
+                          continue
+                      target = root.joinpath(*path.parts)
+                      assert target.resolve().is_relative_to(root)
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_bytes(archive.read(entry))
+      - name: Validar código importado
+        run: |
+          node --check app.js
+          node --check geometry-core.js
+          node --test tests/geometry.test.cjs
+          node tests/android-storage.test.cjs
+      - name: Salvar código no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          if ! git diff --cached --quiet; then
+            git commit -m "Importa fontes completas Windows e Android da versão 0.1.38"
+            git push origin HEAD:main
+          fi

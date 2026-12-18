@@ -1,0 +1,35 @@
+name: Verificar aplicativo
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificar JavaScript
+        run: node --check app.js
+      - name: Testar fontes completas
+        shell: bash
+        run: |
+          if [ -f tests/geometry.test.cjs ]; then
+            node --test tests/geometry.test.cjs
+            node tests/android-storage.test.cjs
+          else
+            echo "A importação inicial das fontes será validada pelo workflow de importação."
+          fi
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar iniciador
+        shell: powershell
+        run: |
+          if (Test-Path Compilar.ps1) { & .\Compilar.ps1 }
+          else { Write-Host 'Aguardando importação inicial das fontes.' }
