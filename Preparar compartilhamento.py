@@ -169,6 +169,12 @@ Aplicativo gratuito e de código aberto para escrita à mão, matemática e geom
 - Copiar/colar objetos e grupos de escrita; estilos, rotação de qualquer seleção e mover para camada.
 - Quadros locais com importação/exportação de backups .permuta.
 
+## Correção nesta versão
+
+No Android, imagens já selecionadas podem ser movidas, redimensionadas e
+rotacionadas com a S Pen mesmo com outra ferramenta ativa. Imagens sem
+seleção continuam permitindo escrita por cima.
+
 ## Downloads
 
 - `{windows_name}` — Windows.

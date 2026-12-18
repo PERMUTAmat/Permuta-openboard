@@ -1,0 +1,50 @@
+name: Publicar pacotes
+on:
+  push:
+    paths:
+      - '.release/Android.apk'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publicar-pacotes
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verificar código e APK assinado
+        shell: pwsh
+        run: |
+          node --check app.js
+          if ($LASTEXITCODE) { throw 'JavaScript inválido' }
+          node --test tests/geometry.test.cjs
+          if ($LASTEXITCODE) { throw 'Falha na geometria' }
+          node tests/android-storage.test.cjs
+          if ($LASTEXITCODE) { throw 'Falha no armazenamento' }
+          $hash = (Get-FileHash '.release/Android.apk' -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne '19fcdcdf327fb4ec19f0c3758d30f8b76500f1586c01396da08241aecee20411') { throw 'APK inesperado' }
+          Copy-Item '.release/Android.apk' 'Android/Permuta Openboard Android.apk'
+          node 'Android/Verificar APK.cjs' 'Android/Permuta Openboard Android.apk'
+          if ($LASTEXITCODE) { throw 'APK inválido' }
+      - name: Compilar Windows e montar pacotes públicos
+        shell: powershell
+        run: |
+          & .\Compilar.ps1
+          if ($LASTEXITCODE) { throw 'Falha ao compilar Windows' }
+          python 'Preparar compartilhamento.py'
+          if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
+      - name: Publicar versão 0.1.39
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.39 --target "${{ github.sha }}" --title "Permuta Openboard 0.1.39" --notes-file 'Compartilhar/NOTAS-DA-VERSAO.md' 'Compartilhar/Permuta-Openboard-Android-0.1.39.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.39.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.39.zip' 'Compartilhar/SHA256SUMS.txt'
+          if ($LASTEXITCODE) { throw 'Falha ao publicar versão; confira se ela já existe antes de repetir.' }
