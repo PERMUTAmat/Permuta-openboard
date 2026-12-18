@@ -1,0 +1,22 @@
+﻿PERMUTA OPENBOARD — WINDOWS PORTÁTIL
+
+1. Extraia TODOS os arquivos do ZIP para uma pasta no seu computador.
+2. Abra Permuta Openboard.exe, dentro da pasta extraída.
+3. Mantenha os arquivos juntos. Não abra o aplicativo de dentro do ZIP.
+
+Requisitos: Windows 10/11, Microsoft Edge e .NET Framework 4.x.
+Não é necessário instalar Python, Node.js ou ferramentas de programação.
+O app funciona localmente e não exige conta ou conexão para escrever.
+
+Para criar um atalho, execute Criar atalho.cmd. Se mover a pasta,
+crie o atalho novamente. Para caneta Wacom, mantenha o driver instalado
+e o Windows Ink habilitado.
+
+A pasta dados será criada no primeiro uso: ela é sua biblioteca pessoal.
+Use Backup de tudo e exporte arquivos .permuta regularmente.
+Para atualizar, feche o app, faça um backup e substitua os arquivos do
+programa na mesma pasta, preservando dados. Não substitua nem apague dados.
+Não compartilhe sua pasta dados junto com o programa.
+
+O ZIP de código-fonte é separado e opcional para quem só quer usar o app.
+Licença MIT. MathJax usa Apache 2.0; veja os arquivos LICENSE.
