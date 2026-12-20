@@ -10,6 +10,10 @@ Aplicativo gratuito e de código aberto para escrita à mão e matemática no Wi
 
 O ZIP de código-fonte é para quem quer estudar ou modificar o programa. Não é necessário baixá-lo para usar.
 
+## Versão 0.1.68
+
+Dez novos sólidos geométricos, reconhecimento de curvas aprimorado, roda de cores com RGB/hexadecimal e melhorias de seleção, canetas e navegação no Windows e Android.
+
 ## Recursos
 
 Tela infinita, canetas com pressão, marca-texto, borracha, laço, camadas, imagens, texto e LaTeX offline, reconhecimento e edição de formas e construção de polígonos.

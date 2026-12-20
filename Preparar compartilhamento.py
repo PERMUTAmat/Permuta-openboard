@@ -169,7 +169,73 @@ Aplicativo gratuito e de código aberto para escrita à mão, matemática e geom
 - Copiar/colar objetos e grupos de escrita; estilos, rotação de qualquer seleção e mover para camada.
 - Quadros locais com importação/exportação de backups .permuta.
 
-## Correção nesta versão
+## Novidades desta versão
+
+- Dez novos sólidos: esfera, semiesfera, tetraedro, pirâmide quadrangular, troncos de cone/pirâmide, prismas triangular/pentagonal/hexagonal e octaedro, com arestas ocultas tracejadas e estilo editável.
+
+- Reconhecimento de curvas mais tolerante a tremores, inclinações e sentido do desenho; ajuste suavizado de parábolas e ondas.
+
+- Criação e edição de quadros usam roda de cores, RGB e hexadecimal no lugar do seletor nativo; cancelar preserva o formulário e a cor da caneta.
+- Roda de cores mais luminosa, com intensidade independente e fundo em cache para arrasto fluido.
+
+- Corrige nomes duplicados de camadas e evita repetir nomes ao criar, renomear ou mover para nova camada, sem alterar objetos ou IDs.
+- Apenas uma ponta aparece selecionada em cada ferramenta, mesmo quando duas ou três posições têm a mesma espessura.
+
+- Exceção para círculos: proporção permanece ligada na seleção inicial; pode ser desmarcada manualmente para transformar em elipse.
+
+- Formas desenhadas/reconhecidas: proporção desligada na seleção automática logo após soltar a caneta; ligada ao selecionar novamente.
+- Botão de proporção com setas na barra principal da seleção, sem abrir Mais; funciona também para texto e imagens.
+
+- Paletas rápidas independentes para caneta, marca-texto e laser, com cinco cores personalizáveis e seleção lembrada por ferramenta.
+- Preserva a paleta existente como paleta da caneta e grava corretamente a última cor usada pelo marca-texto.
+
+- Circunferência: Proporção marcada por padrão; ao desmarcar, as quatro alças permitem transformar em elipse com eixos independentes. Marcar novamente preserva a proporção atual.
+
+- Correção do reconhecimento de curvas: aceita parábolas parciais e traços rápidos/assimétricos; limiar calculado no tamanho visível para funcionar em zoom alto.
+- Reconhecimento de curvas independente de formas comuns; teste cobre a espera real de 1 segundo e a confirmação sem voltar ao traço original.
+
+- Texto comum e LaTeX: Proporção ativada por padrão, com deformação independente em largura e altura ao desmarcar.
+- Reconhecimento por espera de parábolas e ondas de seno/cosseno, com opção em Formas e Configurações. Parábolas possuem três pontos de ajuste.
+
+- Mover objetos para outra camada mantém a camada de origem ativa no Windows e Android.
+- Android: toque edita texto com a ferramenta Texto; arrasto move, e seleção pelo dedo permite mover/ampliar também com a caneta.
+- Alças de textos comuns e LaTeX ampliam o conteúdo proporcionalmente, mantendo o canto oposto fixo; área de toque maior nas alças do editor.
+
+- Android: galeria compacta ordenada dos arquivos mais novos para os antigos, com rolagem e carregamento progressivo; título e botão de álbum permanecem fixos.
+- Miniaturas de 512 pixels em PNG, sem recorte das bordas, carregadas conforme necessário.
+
+- Android: painel compacto com nove imagens recentes e opção Inserir do álbum para abrir a galeria completa; acesso às recentes depende da permissão de fotos.
+
+- Android: recorte ajustável de uma área do quadro, com cancelar/confirmar e inserção como imagem com proporção, alças e rotação; substitui a mão no cabeçalho.
+- Marca-texto com pontas chata e arredondada e três tamanhos próprios salvos, independentes da caneta.
+- Ícones de marca-texto e laço redesenhados conforme a referência visual.
+
+- Laço mantém imagem e escrita no mesmo grupo ao redimensionar; Ctrl+T preserva todos os tipos de objetos selecionados.
+- Imagens no Windows oferecem alças de ampliação imediatamente, sem exigir Ctrl+T; clique individual mantém edição independente.
+
+- Régua translúcida móvel, rotação contínua por graus e traço guiado pelas duas bordas; ícones redesenhados.
+- Marca-texto livre e retangular sobre imagens de papel branco preserva letras escuras; opacidade até 100%.
+
+- Ampliação proporcional de toda a seleção, incluindo forma/marca-texto e escrita interna; alças também para traços individuais.
+- Marca-texto selecionado pode ser movido com a caneta mesmo com a ferramenta ativa.
+- Opção padrão de marca-texto abaixo da escrita e das formas, mantendo-o acima das imagens e respeitando a ordem das camadas.
+- Barra de seleção compacta e ancorada ao objeto, oculta durante movimento; tamanho, rotação e proporção em Mais.
+- A opção preta da paleta de criação/edição dos quadros agora usa preto absoluto (#000000).
+- Arrasto direto dos controles por eventos de caneta/dedo/mouse, sem esperar pelo controle nativo; captura da ponta e atualização contínua fora da faixa.
+- Controles deslizantes sem reconstrução de menus durante o arrasto; gravação adiada até soltar e redimensionamento por quadro de animação.
+- Desfazer e Refazer agem no primeiro toque e aceitam toques rápidos consecutivos.
+- Nova caneta Pintura suave; tinteiro e caligrafia com pressão progressiva e pontas afinadas.
+- Traços antigos preservados; renderização incremental e prévias dos novos tipos.
+- Camada ativa destacada com verde mais visível, faixa lateral e nome em negrito.
+- Pausa breve com o dedo apoiado cancela o impulso; filtro de tremor e proteção contra saltos após travadas.
+- Inércia com direção estável, sem impulso em microarrastos ou ricochete ao soltar.
+- Configurações aplicadas e salvas automaticamente ao alterar, sem botão Salvar.
+- Arrasto com inércia ativado por padrão em 35%, com intensidade regulável.
+- Controles deslizantes de opacidade nas configurações.
+- Novos triângulos e polígonos com Proporção ligada por padrão e opção de desligar.
+- Ajustes disponíveis no Windows e Android.
+
+## Correção de imagens incluída
 
 No Android, imagens já selecionadas podem ser movidas, redimensionadas e
 rotacionadas com a S Pen mesmo com outra ferramenta ativa. Imagens sem

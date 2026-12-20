@@ -98,3 +98,45 @@
 .line-style-picker{margin:0 0 18px}.line-style-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.line-style-options button{border:1px solid #e0e6e1;border-radius:12px;min-height:46px;padding:5px 10px;color:#20252b;background:#fff}.line-style-options button.active{border-color:#397969;box-shadow:0 0 0 1px #397969;background:#eff6f2}.line-style-options svg{display:block;width:100%;height:28px}.ink-style-dialog{width:min(420px,calc(100% - 32px));max-width:420px}.ink-style-dialog .swatches{margin-bottom:20px}.paste-context-menu{position:fixed;z-index:30;padding:7px;border-radius:14px;transform:none}.paste-context-menu button{min-width:100px;min-height:42px;font-size:15px}
 
 #selectionActions.selection-actions{flex-wrap:wrap;justify-content:center;white-space:normal;overflow:visible;row-gap:4px}#selectionActions #rotationControls{flex:0 0 auto}.layer-destination-dialog{max-width:470px}.layer-destination-label{display:block;margin:16px 0}.layer-destination-label select,.layer-destination-label input{display:block;width:100%;margin-top:10px;padding:12px;font-size:16px;border:1px solid #dce5df;border-radius:10px}
+
+/* Keep the active layer unmistakable on both desktop and tablet. */
+.layers .layer.active{background:#bce6d5;color:#143f32;box-shadow:inset 4px 0 0 #176a50,inset 0 0 0 1px #469a7c}
+.layers .layer.active .name{font-weight:650}
+.layers .layer.active button{color:#143f32}
+
+/* Let a range drag own the touch gesture instead of scrolling its parent. */
+input[type=range]{touch-action:none;overscroll-behavior:contain}
+input[type=range]::-webkit-slider-thumb{transition:none}
+
+/* Compact, anchored selection commands; secondary controls live under More. */
+#selectionActions.selection-actions{position:absolute;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex-wrap:nowrap;width:max-content;max-width:calc(100% - 20px);padding:0;gap:0;background:#fff;color:#2c3034;border:1px solid #e7e9e8;border-radius:13px;box-shadow:0 5px 22px #142c2420;overflow:visible;white-space:nowrap;transition:none;z-index:18}
+#selectionActions.selection-panel-moving{visibility:hidden;pointer-events:none}
+#selectionActions::after{content:"";position:absolute;left:var(--selection-pointer,50%);bottom:-7px;width:12px;height:12px;background:white;border-right:1px solid #e7e9e8;border-bottom:1px solid #e7e9e8;transform:translateX(-50%) rotate(45deg);pointer-events:none}
+#selectionActions[data-placement=below]::after{bottom:auto;top:-7px;transform:translateX(-50%) rotate(225deg)}
+#selectionMain{display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:none;border-radius:12px;max-width:calc(100vw - 22px)}
+#selectionMain>button{border-radius:0;border-right:1px solid #eff0ef;min-height:44px;padding:10px 15px;font-size:14px;white-space:nowrap;flex-shrink:0}
+#selectionMain>button:last-child{border-right:0}
+#selectionMain #deleteSelection{color:#df4848}
+#selectionOptions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;padding:8px 10px;border-top:1px solid #eceeed;max-width:min(700px,calc(100vw - 22px));white-space:normal;border-radius:0 0 12px 12px}
+#selectionOptions>button,#selectionOptions label{font-size:13px;min-height:36px}
+#selectionOptions #rotationControls{border-left:0;padding-left:0;margin-left:0}
+#selectionOptions .android-proportion{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+
+/* Translucent drafting ruler, shared by Windows and Android. */
+#drawingRuler{position:fixed;height:104px;z-index:24;background:rgba(239,240,237,.82);border-block:1px solid #87908b;touch-action:none;user-select:none;cursor:move;box-shadow:0 1px 5px #0001;contain:layout style}
+#drawingRuler[hidden]{display:none!important}#drawingRuler .ruler-scale{display:block;width:100%;height:104px;fill:#606963;stroke:#7f8781;stroke-width:.7;pointer-events:none}#drawingRuler text{text-anchor:middle;stroke:none;font:11px sans-serif}#drawingRuler button{position:absolute;padding:0;border:1px solid #b5beb6;background:#ffffffd9;color:#303a34;touch-action:none;min-width:0;min-height:0}#drawingRuler .ruler-angle{left:50%;top:50%;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;font-size:15px;cursor:grab}#drawingRuler .ruler-close{top:40px;width:26px;height:26px;border-radius:50%;font-size:21px;line-height:24px;cursor:pointer}
+
+#rulerViewport{position:fixed;overflow:hidden;pointer-events:none;z-index:24}#rulerViewport #drawingRuler{position:absolute;pointer-events:auto}
+
+.marker-nibs{display:flex;gap:6px;align-items:center;margin-right:8px}.marker-nibs button{width:37px;height:40px;min-width:37px;padding:4px;border:1px solid #e4e9e5;border-radius:12px;background:#fff}.marker-nibs svg{width:25px;height:30px;fill:none;stroke:#344039;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}.marker-nibs button.active{border-color:#397969;background:#f1f7f3}#properties .marker-nibs{margin-bottom:14px}
+#areaCapture{position:fixed;z-index:40;overflow:hidden;touch-action:none;user-select:none;cursor:crosshair}#areaCapture .capture-box{position:absolute;border:1.5px solid #39988e;box-shadow:0 0 0 9999px #18271e66;cursor:move}#areaCapture .capture-box i{position:absolute;width:16px;height:16px;margin:-8px;border:1.5px solid #39988e;border-radius:50%;background:white}#areaCapture [data-corner="0"]{left:0;top:0}#areaCapture [data-corner="1"]{left:100%;top:0}#areaCapture [data-corner="2"]{left:100%;top:100%}#areaCapture [data-corner="3"]{left:0;top:100%}#areaCapture .capture-actions{position:absolute;display:flex;background:white;border-radius:12px;box-shadow:0 3px 14px #0002;overflow:hidden}#areaCapture .capture-actions button{min-width:72px;height:44px;font-size:19px;padding:8px 12px}#areaCapture [data-capture-confirm]{color:#397969;border-left:1px solid #edf0ee}#areaCapture .capture-help{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:8px 16px;background:#fffffff0;border-radius:10px;color:#43594c;font-size:13px;pointer-events:none;z-index:1;white-space:nowrap}
+
+#tools .quick-thickness.tip-presets:has(.marker-nibs){width:auto!important;flex-shrink:0}#tools .marker-nibs{flex-shrink:0}#tools .marker-nibs button{flex-shrink:0}
+
+#tools .marker-nibs button{width:32px;min-width:32px;height:38px;padding:4px}.android-tablet #tools:has(.marker-nibs){gap:5px}.android-tablet #tools:has(.marker-nibs)>button[data-tool]{width:38px;min-width:38px;padding:6px}
+
+#selectionMain #selectionProportion{width:46px;min-width:46px;padding:10px;display:flex;align-items:center;justify-content:center}#selectionProportion svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#selectionMain #selectionProportion.active{background:#e4f0e8;color:#24715b}.proportion-source{display:none!important}#selectionMain #selectionProportion[hidden]{display:none!important}
+
+#tools .tip-preset:not(.active){border-color:#e4e9e5;outline:none}#tools .tip-preset:not(.active):focus-visible{outline:1px dashed #8b9690;outline-offset:2px}
+
+.paper-color #paperColor{width:50px;min-width:50px;height:42px;min-height:42px;border:1px solid #b6c5ba;border-radius:7px;padding:0;box-shadow:inset 0 0 0 3px white;cursor:pointer}.board-color-dialog{width:min(600px,calc(100vw - 30px));max-height:calc(100dvh - 30px);overflow:auto;border:1px solid #dce6df;border-radius:18px;padding:26px;background:#fff;color:#354c40}.board-color-dialog::backdrop{background:rgba(27,45,34,.22)}.color-picker-close{position:absolute;right:12px;top:12px;padding:4px 9px;font-size:23px;color:#7a8f81}.board-color-dialog form{margin:0}.board-color-dialog h2{padding-right:30px}.board-color-dialog .wheel-layout{margin:24px 0}.board-color-dialog .dialog-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}.board-color-dialog button[type=submit]{border:0}.board-color-dialog #wheelCanvas{flex-shrink:0}
