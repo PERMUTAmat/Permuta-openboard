@@ -159,6 +159,10 @@ Veja LICENSE (MIT), LICENSE-MathJax.txt e vendor/mathjax-3.2.2/LICENSE.
 
 release_notes = f'''# Permuta Openboard {version}
 
+- Forma pronta Hexágono regular: seis lados iguais e ângulos de 120°, independentemente da área arrastada.
+
+- Retas levemente tortas têm prioridade sobre o reconhecimento de curvas; curvas bem definidas continuam preservadas.
+
 Aplicativo gratuito e de código aberto para escrita à mão, matemática e geometria.
 
 - Windows: ZIP portátil; extraia e abra Permuta Openboard.exe.
@@ -170,6 +174,27 @@ Aplicativo gratuito e de código aberto para escrita à mão, matemática e geom
 - Quadros locais com importação/exportação de backups .permuta.
 
 ## Novidades desta versão
+
+- Biblioteca com painel lateral recolhível, busca, categorias, fixados e pastas com contagem de quadros.
+- Menu de ações para copiar, fixar, mover e exportar; lixeira com restauração e exclusão definitiva confirmada.
+- Pastas e lixeira preservadas no salvamento e nos backups; importação remapeia identificadores sem alterar os quadros existentes.
+
+- Exportar compacto, apenas com ícone, liberando espaço para o botão de construção de triângulos e polígonos no cabeçalho.
+
+- Orientação e rolagem de folhas ficam desativadas e esmaecidas na tela infinita, habilitando automaticamente ao escolher um formato de página.
+
+- Novos quadros vêm com nome automático Sem título, Sem título 1, Sem título 2...; não é necessário digitar nem abrir o teclado para criar.
+
+- Transição de páginas sem apagar a prévia da rolagem; fundo da folha desenhado separadamente e miniaturas existentes preservadas ao adicionar páginas.
+
+- Texto: toque do dedo seleciona/move, mas somente a caneta abre o editor no tablet.
+- Folhas contínuas com próxima página em branco, rolagem vertical ou horizontal e miniaturas laterais; exportar PDF/PNG ou excluir uma página com desfazer.
+
+- Prévia por composição durante zoom por pinça no Android, com redesenho vetorial ao soltar; botão Exportar maior e identificado por texto.
+- Correção específica de arrasto da fórmula LaTeX, código e alça de mover, com bloqueio da rolagem nativa e captura de ponteiro.
+
+- Arrasto direto das caixas de texto com caneta, dedo e mouse; formatos A4, A5, Carta e quadrado com múltiplas folhas, mantendo tela infinita como padrão.
+- Exportação de páginas em PDF e PNG, incluindo conteúdo infinito em uma página ou dividido em A4; ângulos maiores com contraste automático.
 
 - Dez novos sólidos: esfera, semiesfera, tetraedro, pirâmide quadrangular, troncos de cone/pirâmide, prismas triangular/pentagonal/hexagonal e octaedro, com arestas ocultas tracejadas e estilo editável.
 

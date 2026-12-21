@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 function setup(){
  const source=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
  let now=0,id=0;const jobs=new Map();
- const context={performance:{now:()=>now},window:{PermutaAndroid:{}},document:{hidden:false},panSensitivity:1.5,panInertia:true,panInertiaIntensity:40,book:{view:{x:0,y:0}},gesture:null,active:null,pinch:null,pointers:new Set(),changed(){},invalidate(){},$:()=>({hidden:false,open:false}),requestAnimationFrame:fn=>{jobs.set(++id,fn);return id},cancelAnimationFrame:key=>jobs.delete(key)};
+ const context={performance:{now:()=>now},window:{PermutaAndroid:{}},document:{hidden:false},panSensitivity:1.5,panInertia:true,panInertiaIntensity:40,book:{view:{x:0,y:0}},gesture:null,active:null,pinch:null,pointers:new Set(),maybeAppendPage(){},changed(){},invalidate(){},$:()=>({hidden:false,open:false}),requestAnimationFrame:fn=>{jobs.set(++id,fn);return id},cancelAnimationFrame:key=>jobs.delete(key)};
  const code=source.slice(source.indexOf('let panInertiaFrame=0'),source.indexOf("document.addEventListener('pointerdown',stopPanInertia"));
  vm.createContext(context);vm.runInContext(code+';globalThis.api={newPanMotion,recordPanMotion,panReleaseVelocity,startPanInertia,stopPanInertia,state:()=>({session:panInertiaSession,gesture,view:book.view})}',context);
  return {api:context.api,context,tick(time){now=time;const pending=[...jobs.values()];jobs.clear();for(const fn of pending)fn(now)}};
