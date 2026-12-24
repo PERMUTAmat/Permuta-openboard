@@ -30,7 +30,7 @@ jobs:
           node tests/android-storage.test.cjs
           if ($LASTEXITCODE) { throw 'Falha no armazenamento' }
           $hash = (Get-FileHash '.release/Android.apk' -Algorithm SHA256).Hash.ToLower()
-          if ($hash -ne 'd26d21cef191cb4ab06b560648c4d2fd54e7f1ecd1eda6b58bee5a2b022bd280') { throw 'APK inesperado' }
+          if ($hash -ne '52d6c5b53bc8d506d2c49afcab9095f1d55b337831e2917c46117f31c0cdc4a0') { throw 'APK inesperado' }
           Copy-Item '.release/Android.apk' 'Android/Permuta Openboard Android.apk'
           node 'Android/Verificar APK.cjs' 'Android/Permuta Openboard Android.apk'
           if ($LASTEXITCODE) { throw 'APK inválido' }
@@ -43,10 +43,22 @@ jobs:
           if ($LASTEXITCODE) { throw 'Falha ao compilar Windows' }
           python 'Preparar compartilhamento.py'
           if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
-      - name: Publicar versão 0.1.84
+      - name: Publicar versão 0.1.85
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.1.84 --latest --target "${{ github.sha }}" --title "Permuta Openboard 0.1.84" --notes-file 'Compartilhar/NOTAS-DA-VERSAO.md' 'Compartilhar/Permuta-Openboard-Android-0.1.84.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.84.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.84.zip' 'Compartilhar/SHA256SUMS.txt'
+          gh release create v0.1.85 --latest --target "${{ github.sha }}" --title "Permuta Openboard 0.1.85" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-0.1.85.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.85.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.85.zip' 'Compartilhar/SHA256SUMS.txt'
           if ($LASTEXITCODE) { throw 'Falha ao publicar versão; confira se ela já existe antes de repetir.' }
+      - name: Manter somente a versão atual
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $latest = gh api repos/PERMUTAmat/Permuta-openboard/releases/latest | ConvertFrom-Json
+          if ($LASTEXITCODE -or $latest.tag_name -ne 'v0.1.85' -or $latest.assets.Count -ne 4) { throw 'A publicação não foi confirmada; versão anterior preservada.' }
+          $previous = gh api repos/PERMUTAmat/Permuta-openboard/releases/tags/v0.1.84 | ConvertFrom-Json
+          if ($LASTEXITCODE) { throw 'Não foi possível verificar a versão anterior.' }
+          if ($previous.id -ne 496351348) { throw 'Identificador inesperado; versão anterior preservada.' }
+          gh release delete v0.1.84 --repo PERMUTAmat/Permuta-openboard --yes --cleanup-tag
+          if ($LASTEXITCODE) { throw 'Não foi possível remover a versão anterior.' }

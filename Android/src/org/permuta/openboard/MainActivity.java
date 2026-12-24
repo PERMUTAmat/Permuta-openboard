@@ -177,7 +177,7 @@ public class MainActivity extends Activity {
 
                 if(images&&openGallery())return true;
 
-                Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType(images?"image/*":"*/*");
+                Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType(images?"image/*":accepted!=null&&accepted.length==1&&"application/pdf".equals(accepted[0])?"application/pdf":"*/*");
 
                 try{startActivityForResult(intent,101);}catch(Exception e){chooser.onReceiveValue(null);chooser=null;message("Não foi possível abrir o seletor de arquivos.");}return true;
 

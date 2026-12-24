@@ -31,3 +31,5 @@ html.android-tablet,html.android-tablet body{overscroll-behavior:none;-webkit-ta
 
 .android-tablet #inlineTextEditor .text-resize-handle{width:20px;height:20px;min-width:20px;min-height:20px;z-index:2}.android-tablet #inlineTextEditor #inlineTextInput{resize:none}
 .android-tablet .head-actions{width:242px}.android-tablet .head-actions>button{flex-shrink:0}.android-tablet .tools{right:270px;width:calc(100% - 270px)}
+
+#androidImagePanel .image-insert-actions{display:flex;flex-shrink:0;border-top:1px solid #eff1ee}#androidImagePanel .image-insert-actions button{width:auto;flex:1;gap:7px;padding:14px 10px;font-size:14px;white-space:nowrap;border-top:0}#androidImagePanel .image-insert-actions .image-pdf{border-left:1px solid #eff1ee}

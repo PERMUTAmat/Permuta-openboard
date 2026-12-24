@@ -164,3 +164,5 @@ input[type=range]::-webkit-slider-thumb{transition:none}
 #radialToolMenu button.active{background:#d5eee3;border-color:#397969;color:#255747}#radialToolMenu .radial-close{left:100px;top:100px;width:36px;min-height:36px;font-size:24px;box-shadow:none}
 
 .shortcut-tool-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;background:#f4f8f6;border-radius:10px}.shortcut-tool-pair[hidden]{display:none}.shortcut-key-binding{padding:14px;border:1px solid #e1e8e4;border-radius:12px;display:grid;gap:10px}.shortcut-key-binding input[data-shortcut-key]{cursor:pointer;font-weight:600}
+
+#help svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#editor>.bottom-right[hidden]{display:none!important}.image-pdf{display:flex;align-items:center;gap:12px;width:100%;padding:16px 20px;text-align:left;border-top:1px solid #edf0ee}.image-pdf svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}
