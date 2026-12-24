@@ -1,0 +1,34 @@
+name: Simplificar downloads
+on:
+  push:
+    paths:
+      - '.github/workflows/simplificar-downloads.yml'
+permissions:
+  contents: write
+jobs:
+  organizar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Manter somente a versão atual e preservar Assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = 'PERMUTAmat/Permuta-openboard'
+          $latest = gh api "repos/$repo/releases/latest" | ConvertFrom-Json
+          if ($LASTEXITCODE -or $latest.id -ne 496351348 -or $latest.tag_name -ne 'v0.1.84') { throw 'A versão atual mudou; limpeza cancelada.' }
+          gh release edit v0.1.84 --repo $repo --notes-file docs/DOWNLOAD.md
+          if ($LASTEXITCODE) { throw 'Falha ao atualizar descrição' }
+          $old = '[{"tag":"v0.1.80","id":495418104},{"tag":"v0.1.78","id":491437456},{"tag":"v0.1.68","id":490485053},{"tag":"v0.1.39","id":488526966},{"tag":"v0.1.38","id":488501266}]' | ConvertFrom-Json
+          foreach ($item in $old) {
+            $release = gh api "repos/$repo/releases/tags/$($item.tag)" | ConvertFrom-Json
+            if ($LASTEXITCODE) { throw 'Falha ao verificar versão anterior' }
+            if ($release.id -ne $item.id) { throw 'Identificador inesperado; limpeza cancelada.' }
+            gh release delete $item.tag --repo $repo --yes --cleanup-tag
+            if ($LASTEXITCODE) { throw 'Falha ao remover versão anterior' }
+          }
+          $remaining = @(gh api "repos/$repo/releases?per_page=100" | ConvertFrom-Json)
+          if ($remaining.Count -ne 1 -or $remaining[0].id -ne 496351348) { throw 'Verificação final falhou' }
