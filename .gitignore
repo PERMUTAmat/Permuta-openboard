@@ -15,3 +15,5 @@ tests/.*/
 *.previous.exe
 *.next.exe
 __pycache__/
+
+Backups-lancamento/

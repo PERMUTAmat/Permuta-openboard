@@ -10,9 +10,9 @@ Aplicativo gratuito e de código aberto para escrita à mão e matemática no Wi
 
 O ZIP de código-fonte é para quem quer estudar ou modificar o programa. Não é necessário baixá-lo para usar.
 
-## Versão 0.1.68
+## Versão 0.1.80
 
-Dez novos sólidos geométricos, reconhecimento de curvas aprimorado, roda de cores com RGB/hexadecimal e melhorias de seleção, canetas e navegação no Windows e Android.
+Versão de lançamento com páginas e exportação PDF/PNG, pastas e lixeira, hexágono regular, prioridade para retas e roda de cores suavizada com brilho em porcentagem.
 
 ## Recursos
 
@@ -46,3 +46,11 @@ As versões oficiais para download ficam em **Releases**. Testar código não pu
 ## Licença
 
 MIT, conforme [LICENSE](LICENSE). MathJax usa Apache 2.0, conforme [LICENSE-MathJax.txt](LICENSE-MathJax.txt).
+
+## Compatibilidade e suporte
+
+Android 8.0 ou superior, com Android System WebView/Chrome atualizado. Caneta ativa e pressão dependem do suporte do aparelho; canetas capacitivas podem ser tratadas como dedo. A versão Android não instala em iPad/iPhone.
+
+No Windows 10/11, use Microsoft Edge atualizado e extraia todos os arquivos do ZIP antes de abrir o executável. Não execute dentro do ZIP.
+
+Consulte [a validação de lançamento](VALIDACAO-LANCAMENTO.md). Em caso de problema, informe modelo, versão do Android/Windows, versão do app e passos para reproduzir. Não desinstale para tentar corrigir sem exportar seus quadros primeiro.

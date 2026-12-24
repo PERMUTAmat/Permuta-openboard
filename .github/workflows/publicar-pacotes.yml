@@ -30,7 +30,7 @@ jobs:
           node tests/android-storage.test.cjs
           if ($LASTEXITCODE) { throw 'Falha no armazenamento' }
           $hash = (Get-FileHash '.release/Android.apk' -Algorithm SHA256).Hash.ToLower()
-          if ($hash -ne '5f2afc1898158a1e4ae21c82f35b643602b9a30c4ae8b26d4ef315226075b8aa') { throw 'APK inesperado' }
+          if ($hash -ne '7fe48383efb57b392cc307d2acefb602f38030ed256d8595afecbb3a9afb683d') { throw 'APK inesperado' }
           Copy-Item '.release/Android.apk' 'Android/Permuta Openboard Android.apk'
           node 'Android/Verificar APK.cjs' 'Android/Permuta Openboard Android.apk'
           if ($LASTEXITCODE) { throw 'APK inválido' }
@@ -41,10 +41,10 @@ jobs:
           if ($LASTEXITCODE) { throw 'Falha ao compilar Windows' }
           python 'Preparar compartilhamento.py'
           if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
-      - name: Publicar versão 0.1.78
+      - name: Publicar versão 0.1.80
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.1.78 --latest --target "${{ github.sha }}" --title "Permuta Openboard 0.1.78" --notes-file 'Compartilhar/NOTAS-DA-VERSAO.md' 'Compartilhar/Permuta-Openboard-Android-0.1.78.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.78.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.78.zip' 'Compartilhar/SHA256SUMS.txt'
+          gh release create v0.1.80 --latest --target "${{ github.sha }}" --title "Permuta Openboard 0.1.80" --notes-file 'Compartilhar/NOTAS-DA-VERSAO.md' 'Compartilhar/Permuta-Openboard-Android-0.1.80.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.80.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.80.zip' 'Compartilhar/SHA256SUMS.txt'
           if ($LASTEXITCODE) { throw 'Falha ao publicar versão; confira se ela já existe antes de repetir.' }

@@ -159,6 +159,10 @@ Veja LICENSE (MIT), LICENSE-MathJax.txt e vendor/mathjax-3.2.2/LICENSE.
 
 release_notes = f'''# Permuta Openboard {version}
 
+- Preparação para lançamento: testes ampliados de compatibilidade, interface, salvamento e exportação.
+- Roda de cores com bordas suaves, indicador refinado e brilho de 0% a 100%.
+- Consulte VALIDACAO-LANCAMENTO.md no repositório para o alcance real dos testes.
+
 - Forma pronta Hexágono regular: seis lados iguais e ângulos de 120°, independentemente da área arrastada.
 
 - Retas levemente tortas têm prioridade sobre o reconhecimento de curvas; curvas bem definidas continuam preservadas.
@@ -372,7 +376,7 @@ shutil.copy2(ROOT / 'Android/Permuta Openboard Android.apk', OUT / android_name)
 
 source_files = [n for n in runtime if not n.endswith('.exe')]
 source_files += ['Launcher.cs', 'Compilar.ps1', 'geometry-core.js', 'Recriar geometria.cjs',
-                 'Preparar compartilhamento.py']
+                 'Preparar compartilhamento.py', 'VALIDACAO-LANCAMENTO.md']
 source_files += ['Android/' + name for name in [
     'AndroidManifest.xml', 'Compilar Android.cmd', 'Compilar Android.ps1',
     'Preparar ferramentas.ps1', 'Sincronizar web.cjs', 'Verificar APK.cjs',
