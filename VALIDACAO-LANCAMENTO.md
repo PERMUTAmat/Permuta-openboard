@@ -28,3 +28,7 @@ Outras marcas, versões antigas do Android/WebView, canetas e aparelhos com meno
 Antes de atualizar, exporte um backup .permuta. Para atualizar normalmente, instale sobre a versão anterior. Desinstalar Android remove os dados privados do app.
 
 Ao relatar problema, inclua modelo, Android/Windows, versão do WebView/Edge, versão do Permuta e passos para reproduzir. Não envie quadros pessoais sem revisar seu conteúdo.
+
+## Complemento — 0.1.84
+
+49 testes unitários passaram, incluindo sequências nativas de dois dedos. Regressões do navegador verificaram desfazer/refazer em toda a tela (cantos, área fora da página, zoom e conteúdo distante), etapas vazias de seleção e padrões de nova instalação. Foram preservados os testes de contato da borracha temporária, mouse/teclado e isolamento de campos de texto. A importação/reexportação de PDF foi exercitada com Samsung Notes no tablet durante o desenvolvimento da 0.1.81. Não há promessa de teste físico em todas as marcas ou canetas.

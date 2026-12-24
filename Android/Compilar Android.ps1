@@ -30,13 +30,41 @@ Copy-Item -LiteralPath 'build\base.apk' -Destination 'build\unsigned.apk' -Force
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::Open((Join-Path $PSScriptRoot 'build\unsigned.apk'),[IO.Compression.ZipArchiveMode]::Update)
-try { foreach ($dex in Get-ChildItem 'build\dex' -Filter *.dex) { [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$dex.FullName,$dex.Name) | Out-Null } } finally { $zip.Dispose() }
+try {
+  foreach ($entry in @($zip.Entries | Where-Object { $_.FullName.Contains('\') })) {
+    $name=$entry.FullName.Replace('\','/')
+    $memory=New-Object IO.MemoryStream
+    $input=$entry.Open()
+    try { $input.CopyTo($memory) } finally { $input.Dispose() }
+    $entry.Delete()
+    $replacement=$zip.CreateEntry($name,[IO.Compression.CompressionLevel]::Optimal)
+    $output=$replacement.Open()
+    try { $memory.Position=0; $memory.CopyTo($output) } finally { $output.Dispose(); $memory.Dispose() }
+  }
+  foreach ($dex in Get-ChildItem 'build\dex' -Filter *.dex) { [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$dex.FullName,$dex.Name) | Out-Null } } finally { $zip.Dispose() }
 Invoke-Checked (Join-Path $tools 'zipalign.exe') @('-f','-p','4','build\unsigned.apk','build\aligned.apk')
+# Signing passwords are supplied by process environment or the excluded local config.
+$signingConfig = Join-Path $PSScriptRoot 'keystore\assinatura.local.json'
+if (Test-Path -LiteralPath $signingConfig) {
+  $localSigning = Get-Content -LiteralPath $signingConfig -Raw | ConvertFrom-Json
+  if (-not $env:PERMUTA_KEYSTORE_PASSWORD) { $env:PERMUTA_KEYSTORE_PASSWORD = $localSigning.storePassword }
+  if (-not $env:PERMUTA_KEY_PASSWORD) { $env:PERMUTA_KEY_PASSWORD = $localSigning.keyPassword }
+}
+if (-not $env:PERMUTA_KEYSTORE_PASSWORD) {
+  if (Test-Path -LiteralPath 'keystore\permuta-desenvolvimento.p12') { throw 'Configure PERMUTA_KEYSTORE_PASSWORD para atualizar usando sua chave existente.' }
+  $random = New-Object byte[] 32
+  $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+  try { $rng.GetBytes($random) } finally { $rng.Dispose() }
+  $env:PERMUTA_KEYSTORE_PASSWORD = [Convert]::ToBase64String($random)
+  $env:PERMUTA_KEY_PASSWORD = $env:PERMUTA_KEYSTORE_PASSWORD
+  @{storePassword=$env:PERMUTA_KEYSTORE_PASSWORD;keyPassword=$env:PERMUTA_KEY_PASSWORD} | ConvertTo-Json | Set-Content -LiteralPath $signingConfig -Encoding UTF8
+}
+if (-not $env:PERMUTA_KEY_PASSWORD) { $env:PERMUTA_KEY_PASSWORD = $env:PERMUTA_KEYSTORE_PASSWORD }
 # Local development key: keep this directory for updates; not a Play Store release key.
 if (-not (Test-Path -LiteralPath 'keystore\permuta-desenvolvimento.p12')) {
- Invoke-Checked $keytool @('-genkeypair','-keystore','keystore\permuta-desenvolvimento.p12','-storetype','PKCS12','-storepass','android','-keypass','android','-alias','permuta-dev','-keyalg','RSA','-keysize','2048','-validity','10000','-dname','CN=Permuta Openboard Desenvolvimento,O=Permuta,C=BR','-noprompt')
+ Invoke-Checked $keytool @('-genkeypair','-keystore','keystore\permuta-desenvolvimento.p12','-storetype','PKCS12','-storepass:env','PERMUTA_KEYSTORE_PASSWORD','-keypass:env','PERMUTA_KEY_PASSWORD','-alias','permuta-dev','-keyalg','RSA','-keysize','2048','-validity','10000','-dname','CN=Permuta Openboard Desenvolvimento,O=Permuta,C=BR','-noprompt')
 }
-Invoke-Checked $java @('-jar',(Join-Path $tools 'lib\apksigner.jar'),'sign','--ks','keystore\permuta-desenvolvimento.p12','--ks-key-alias','permuta-dev','--ks-pass','pass:android','--key-pass','pass:android','--out','Permuta Openboard Android.apk','build\aligned.apk')
+Invoke-Checked $java @('-jar',(Join-Path $tools 'lib\apksigner.jar'),'sign','--ks','keystore\permuta-desenvolvimento.p12','--ks-key-alias','permuta-dev','--ks-pass','env:PERMUTA_KEYSTORE_PASSWORD','--key-pass','env:PERMUTA_KEY_PASSWORD','--out','Permuta Openboard Android.apk','build\aligned.apk')
 Invoke-Checked $java @('-jar',(Join-Path $tools 'lib\apksigner.jar'),'verify','--verbose','Permuta Openboard Android.apk')
 if (Get-Command node -ErrorAction SilentlyContinue) { Invoke-Checked 'node' @('Verificar APK.cjs','Permuta Openboard Android.apk') }
 Write-Host 'APK criado: Android\Permuta Openboard Android.apk'

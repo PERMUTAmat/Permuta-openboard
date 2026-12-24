@@ -37,6 +37,12 @@ public class MainActivity extends Activity {
     private static final String HOST="appassets.androidplatform.net";
 
     private WebView web;
+    private volatile boolean penShortcutsActive=false;
+    private volatile boolean lastPenButton=false;
+    private boolean penContactActive=false;
+    private volatile boolean twoFingerShortcutsActive=false;
+    private final TwoFingerTap twoFingerTap=new TwoFingerTap();
+    private String pendingSharedFile=null;
 
     private ValueCallback<Uri[]> chooser;
 
@@ -124,11 +130,13 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new StorageBridge(),"PermutaAndroid");
 
-        web.setOnTouchListener((v,event)->{if(event.getPointerCount()>0&&(event.getActionMasked()==android.view.MotionEvent.ACTION_DOWN||event.getToolType(0)==android.view.MotionEvent.TOOL_TYPE_STYLUS||event.getToolType(0)==android.view.MotionEvent.TOOL_TYPE_ERASER))v.requestUnbufferedDispatch(event);return false;});
+        web.setOnHoverListener((v,event)->{notifyPenButton(event);return false;});
+        web.setOnGenericMotionListener((v,event)->{notifyPenButton(event);return penShortcutsActive&&isStylusMotion(event)&&(event.getActionMasked()==android.view.MotionEvent.ACTION_BUTTON_PRESS||event.getActionMasked()==android.view.MotionEvent.ACTION_BUTTON_RELEASE);});
+        web.setOnTouchListener((v,event)->{notifyPenButton(event);if(event.getPointerCount()>0&&(event.getActionMasked()==android.view.MotionEvent.ACTION_DOWN||event.getToolType(0)==android.view.MotionEvent.TOOL_TYPE_STYLUS||event.getToolType(0)==android.view.MotionEvent.TOOL_TYPE_ERASER))v.requestUnbufferedDispatch(event);return false;});
 
         web.setWebViewClient(new WebViewClient(){
 
-            @Override public void onPageFinished(WebView view,String url){runPerformanceCheck();}
+            @Override public void onPageFinished(WebView view,String url){runPerformanceCheck();web.evaluateJavascript("window.permutaReceiveSharedFile&&window.permutaReceiveSharedFile()",null);}
 
 
 
@@ -147,6 +155,7 @@ public class MainActivity extends Activity {
                 Map<String,String> types=new HashMap<>();types.put("index.html","text/html");types.put("app.js","text/javascript");types.put("geometry.js","text/javascript");types.put("style.css","text/css");types.put("android-storage.js","text/javascript");types.put("android-ui.js","text/javascript");types.put("android-navigation.js","text/javascript");types.put("android.css","text/css");
 
                 String name=path.startsWith("/")?path.substring(1):path;
+                if(name.startsWith("pdfjs/")&&!name.contains("..")&&!name.contains("\\"))types.put(name,name.endsWith(".mjs")?"text/javascript":name.endsWith(".wasm")?"application/wasm":"application/octet-stream");
 
                 if(!types.containsKey(name))return response(404,"Not Found","text/plain",new byte[0]);
 
@@ -164,7 +173,7 @@ public class MainActivity extends Activity {
 
                 if(chooser!=null)chooser.onReceiveValue(null);chooser=callback;
 
-                boolean images=false;String[] accepted=params.getAcceptTypes();if(accepted!=null)for(String type:accepted)if(type!=null&&type.startsWith("image/"))images=true;
+                boolean images=true;String[] accepted=params.getAcceptTypes();if(accepted==null||accepted.length==0)images=false;else for(String type:accepted)if(type==null||!type.startsWith("image/"))images=false;
 
                 if(images&&openGallery())return true;
 
@@ -180,15 +189,29 @@ public class MainActivity extends Activity {
 
         if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,()->handleBack());
 
+        captureSharedFile(getIntent());
         web.loadUrl("https://"+HOST+"/index.html");
 
         getWindow().getDecorView().post(this::enterImmersiveMode);
 
     }
 
-    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);runPerformanceCheck();}
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);captureSharedFile(intent);runPerformanceCheck();}
 
     private void runPerformanceCheck(){if(!getIntent().getBooleanExtra("permutaPerformance",false))return;String file="navigation".equals(getIntent().getStringExtra("permutaPerformanceMode"))?"navigation-check.js":"performance-check.js";getIntent().removeExtra("permutaPerformance");web.postDelayed(()->{try(InputStream in=getAssets().open(file)){web.evaluateJavascript(new String(readAll(in),StandardCharsets.UTF_8),null);}catch(Exception ex){android.util.Log.e("PermutaPerf","Benchmark unavailable",ex);}},1200);}
+
+    private boolean isStylusMotion(android.view.MotionEvent event){return event.getPointerCount()>0&&(event.getToolType(0)==android.view.MotionEvent.TOOL_TYPE_STYLUS||event.isFromSource(android.view.InputDevice.SOURCE_STYLUS));}
+    private void setPenButtonState(boolean pressed){if(!penShortcutsActive||pressed==lastPenButton)return;lastPenButton=pressed;web.post(()->web.evaluateJavascript("window.permutaNativePenButton&&window.permutaNativePenButton("+pressed+")",null));}
+    private void notifyPenButton(android.view.MotionEvent event){if(!penShortcutsActive||web==null||!isStylusMotion(event))return;int action=event.getActionMasked(),mask=android.view.MotionEvent.BUTTON_STYLUS_PRIMARY|android.view.MotionEvent.BUTTON_STYLUS_SECONDARY|android.view.MotionEvent.BUTTON_SECONDARY;if(action==android.view.MotionEvent.ACTION_BUTTON_RELEASE&&(event.getActionButton()&mask)!=0||action==android.view.MotionEvent.ACTION_HOVER_EXIT||action==android.view.MotionEvent.ACTION_CANCEL){setPenButtonState(false);return;}boolean pressed=(event.getButtonState()&mask)!=0||action==android.view.MotionEvent.ACTION_BUTTON_PRESS&&(event.getActionButton()&mask)!=0;if(!pressed&&lastPenButton&&(action==android.view.MotionEvent.ACTION_DOWN||action==android.view.MotionEvent.ACTION_MOVE||action==android.view.MotionEvent.ACTION_UP))return;setPenButtonState(pressed);}
+    @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent event){notifyPenButton(event);if(penShortcutsActive&&isStylusMotion(event)&&(event.getActionMasked()==android.view.MotionEvent.ACTION_BUTTON_PRESS||event.getActionMasked()==android.view.MotionEvent.ACTION_BUTTON_RELEASE))return true;return super.dispatchGenericMotionEvent(event);}
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event){notifyPenButton(event);notifyPenContact(event);trackTwoFingerShortcut(event);return super.dispatchTouchEvent(event);}
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent event){int code=event.getKeyCode();if(penShortcutsActive&&(code==android.view.KeyEvent.KEYCODE_STYLUS_BUTTON_PRIMARY||code==android.view.KeyEvent.KEYCODE_STYLUS_BUTTON_SECONDARY)){if(event.getRepeatCount()==0)setPenButtonState(event.getAction()==android.view.KeyEvent.ACTION_DOWN);return true;}return super.dispatchKeyEvent(event);}
+
+    private void notifyPenContact(android.view.MotionEvent event){if((!penShortcutsActive&&!twoFingerShortcutsActive)||web==null||!isStylusMotion(event))return;int action=event.getActionMasked();if(action!=android.view.MotionEvent.ACTION_DOWN&&action!=android.view.MotionEvent.ACTION_UP&&action!=android.view.MotionEvent.ACTION_CANCEL)return;boolean down=action==android.view.MotionEvent.ACTION_DOWN;penContactActive=down;int[] origin=new int[2];web.getLocationInWindow(origin);float x=event.getX()-origin[0],y=event.getY()-origin[1];web.post(()->web.evaluateJavascript("window.permutaNativePenContact&&window.permutaNativePenContact("+down+","+x+","+y+")",null));}
+    private boolean fingerPointer(android.view.MotionEvent event,int i){int type=event.getToolType(i);return type==android.view.MotionEvent.TOOL_TYPE_FINGER||type==android.view.MotionEvent.TOOL_TYPE_UNKNOWN&&event.isFromSource(android.view.InputDevice.SOURCE_TOUCHSCREEN)&&!event.isFromSource(android.view.InputDevice.SOURCE_STYLUS);}
+    private void resetTwoFingerTap(){twoFingerTap.reset();}
+    private void trackTwoFingerShortcut(android.view.MotionEvent event){if(!twoFingerShortcutsActive||web==null)return;for(int n=0;n<event.getPointerCount();n++)if(event.getToolType(n)==android.view.MotionEvent.TOOL_TYPE_STYLUS||event.getToolType(n)==android.view.MotionEvent.TOOL_TYPE_ERASER){resetTwoFingerTap();return;}java.util.ArrayList<Integer> indexes=new java.util.ArrayList<>();for(int i=0;i<event.getPointerCount();i++)if(fingerPointer(event,i))indexes.add(i);int count=indexes.size(),actionId=event.getPointerCount()>0&&fingerPointer(event,event.getActionIndex())?event.getPointerId(event.getActionIndex()):-1;int[] ids=new int[count],origin=new int[2];float[] xs=new float[count],ys=new float[count];web.getLocationInWindow(origin);for(int i=0;i<count;i++){int index=indexes.get(i);ids[i]=event.getPointerId(index);xs[i]=event.getX(index)-origin[0];ys[i]=event.getY(index)-origin[1];}float[] tap=twoFingerTap.update(event.getActionMasked(),actionId,ids,xs,ys,event.getEventTime(),getResources().getDisplayMetrics().density);if(tap!=null)web.post(()->web.evaluateJavascript("window.permutaNativeTwoFingerTap&&window.permutaNativeTwoFingerTap("+tap[0]+","+tap[1]+","+tap[2]+","+tap[3]+")",null));}
+    private void captureSharedFile(Intent intent){if(intent==null)return;String action=intent.getAction();if(!Intent.ACTION_SEND.equals(action)&&!Intent.ACTION_VIEW.equals(action))return;Uri uri=Intent.ACTION_SEND.equals(action)?(Uri)intent.getParcelableExtra(Intent.EXTRA_STREAM):intent.getData();if(uri==null||!"content".equals(uri.getScheme()))return;new Thread(()->{JSONObject payload=new JSONObject();try{String name="Documento",mime=getContentResolver().getType(uri);try(android.database.Cursor cursor=getContentResolver().query(uri,new String[]{android.provider.OpenableColumns.DISPLAY_NAME},null,null,null)){if(cursor!=null&&cursor.moveToFirst())name=cursor.getString(0);}byte[] bytes;try(InputStream input=getContentResolver().openInputStream(uri)){if(input==null)throw new IOException();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[32768];int n;while((n=input.read(buffer))!=-1){if(out.size()+n>64*1024*1024)throw new IOException("Arquivo maior que 64 MB");out.write(buffer,0,n);}bytes=out.toByteArray();}payload.put("name",name);payload.put("mime",mime==null?"":mime);payload.put("base64",android.util.Base64.encodeToString(bytes,android.util.Base64.NO_WRAP));}catch(Exception ex){try{payload.put("error","Não foi possível abrir o arquivo compartilhado. Salve-o como PDF ou imagem e use Importar.");}catch(Exception ignored){}}synchronized(stateLock){pendingSharedFile=payload.toString();}web.post(()->web.evaluateJavascript("window.permutaReceiveSharedFile&&window.permutaReceiveSharedFile()",null));},"Permuta-import").start();}
 
     private boolean openGallery(){
 
@@ -222,7 +245,7 @@ public class MainActivity extends Activity {
 
     private boolean isLocal(Uri uri){return "https".equals(uri.getScheme())&&HOST.equals(uri.getHost());}
 
-    private WebResourceResponse response(int status,String reason,String mime,byte[] bytes){Map<String,String> headers=new HashMap<>();headers.put("Cache-Control","no-store");headers.put("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'");return new WebResourceResponse(mime,"UTF-8",status,reason,headers,new ByteArrayInputStream(bytes));}
+    private WebResourceResponse response(int status,String reason,String mime,byte[] bytes){Map<String,String> headers=new HashMap<>();headers.put("Cache-Control","no-store");headers.put("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'");return new WebResourceResponse(mime,"UTF-8",status,reason,headers,new ByteArrayInputStream(bytes));}
 
     private static byte[] readAll(InputStream input)throws IOException{ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[32768];int n;while((n=input.read(buffer))!=-1)out.write(buffer,0,n);return out.toByteArray();}
 
@@ -237,6 +260,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void listRecentImages(String token,boolean requestAccess){if(token==null||token.length()>80)return;runOnUiThread(()->{if(requestAccess&&!canReadImages()){if(recentPermissionToken!=null)return;recentPermissionToken=token;String[] permissions=Build.VERSION.SDK_INT>=34?new String[]{imagePermission(),"android.permission.READ_MEDIA_VISUAL_USER_SELECTED"}:new String[]{imagePermission()};requestPermissions(permissions,103);}else loadRecentImages(token);});}
 
         @JavascriptInterface public void listRecentImagesPage(String token,int offset){if(token==null||token.length()>80||offset<0||offset>100000)return;loadRecentImages(token,offset);}
+        @JavascriptInterface public void setPenShortcutsEnabled(boolean enabled){penShortcutsActive=enabled;if(!enabled){lastPenButton=false;penContactActive=false;web.post(()->web.evaluateJavascript("window.permutaNativePenContact&&window.permutaNativePenContact(false);window.permutaNativePenButton&&window.permutaNativePenButton(false)",null));}}
+        @JavascriptInterface public boolean hasNativePenContact(){return true;}
+        @JavascriptInterface public void setTwoFingerShortcutEnabled(boolean enabled){twoFingerShortcutsActive=enabled;if(!enabled)runOnUiThread(()->resetTwoFingerTap());}
+        @JavascriptInterface public String takeSharedFile(){synchronized(stateLock){String result=pendingSharedFile;pendingSharedFile=null;return result==null?"null":result;}}
         @JavascriptInterface public String readState(){synchronized(stateLock){
 
             try{if(!state.getBaseFile().exists()&&!new File(state.getBaseFile().getPath()+".bak").exists())return "{\"version\":1,\"books\":[]}";return readLibrary();}
@@ -263,7 +290,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==101&&chooser!=null){chooser.onReceiveValue(result==RESULT_OK&&data!=null&&data.getData()!=null?new Uri[]{data.getData()}:null);chooser=null;}if(request==102){byte[] bytes=exportBytes;exportBytes=null;if(result==RESULT_OK&&data!=null&&bytes!=null){Uri uri=data.getData();new Thread(()->{try(OutputStream out=getContentResolver().openOutputStream(uri)){if(out==null)throw new IOException();out.write(bytes);message("Arquivo salvo.");}catch(Exception e){message("Falha ao salvar o arquivo.");}},"Permuta-export").start();}}}
 
-    @Override protected void onPause(){web.evaluateJavascript("if(typeof persist==='function')persist(true)",null);super.onPause();}
+    @Override protected void onPause(){penContactActive=false;resetTwoFingerTap();web.evaluateJavascript("window.permutaNativePenContact&&window.permutaNativePenContact(false)",null);if(lastPenButton)setPenButtonState(false);web.evaluateJavascript("if(typeof persist==='function')persist(true)",null);super.onPause();}
 
     private void handleBack(){web.evaluateJavascript("window.permutaAndroidBack?window.permutaAndroidBack():false",null);}
 

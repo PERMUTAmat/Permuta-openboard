@@ -19,7 +19,7 @@ jobs:
         shell: bash
         run: |
           if [ -f tests/geometry.test.cjs ]; then
-            node --test tests/geometry.test.cjs tests/curves.test.cjs tests/curves-handwriting.test.cjs tests/solids.test.cjs tests/pan-inertia.test.cjs tests/regular-hexagon.test.cjs tests/line-priority.test.cjs tests/library-organization.test.cjs
+            node --test tests/geometry.test.cjs tests/curves.test.cjs tests/curves-handwriting.test.cjs tests/solids.test.cjs tests/pan-inertia.test.cjs tests/regular-hexagon.test.cjs tests/line-priority.test.cjs tests/library-organization.test.cjs tests/native-two-finger.test.cjs
             node tests/android-storage.test.cjs
           else
             echo "A importação inicial das fontes será validada pelo workflow de importação."

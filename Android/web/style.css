@@ -155,3 +155,12 @@ input[type=range]::-webkit-slider-thumb{transition:none}
 .wheel-controls label>output{float:right;font-variant-numeric:tabular-nums;color:var(--accent)}
 
 #wheelCanvas{width:220px;height:220px;max-width:100%;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 2px 5px #203a2e14)}
+
+/* Forest background: 10 percent more present than the previous opacity .24. */
+#home:after{opacity:.264}
+
+#radialToolMenu{position:fixed;z-index:1500;width:200px;height:200px;transform:translate(-50%,-50%);border-radius:50%;background:#ffffffed;border:1px solid #dce6e1;box-shadow:0 8px 36px #183c302e;backdrop-filter:blur(12px)}
+#radialToolMenu button{position:absolute;transform:translate(-50%,-50%);width:72px;min-height:44px;padding:6px;border-radius:22px;font-size:12px;background:#fff;border:1px solid #e4ebe7;box-shadow:0 2px 8px #183c3010}
+#radialToolMenu button.active{background:#d5eee3;border-color:#397969;color:#255747}#radialToolMenu .radial-close{left:100px;top:100px;width:36px;min-height:36px;font-size:24px;box-shadow:none}
+
+.shortcut-tool-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;background:#f4f8f6;border-radius:10px}.shortcut-tool-pair[hidden]{display:none}.shortcut-key-binding{padding:14px;border:1px solid #e1e8e4;border-radius:12px;display:grid;gap:10px}.shortcut-key-binding input[data-shortcut-key]{cursor:pointer;font-weight:600}

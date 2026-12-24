@@ -159,6 +159,24 @@ Veja LICENSE (MIT), LICENSE-MathJax.txt e vendor/mathjax-3.2.2/LICENSE.
 
 release_notes = f'''# Permuta Openboard {version}
 
+- Desfazer/refazer por dois dedos em toda a tela do quadro, sem depender da distância do último traço.
+- Correção de etapas vazias de seleção que podiam consumir o desfazer.
+- Novas instalações: atalhos desmarcados e reconhecimento de formas ligado; preferências existentes são preservadas.
+
+- Correção do apagamento temporário quando o botão da caneta já estava pressionado antes do contato da ponta.
+- Reconhecimento nativo de dois dedos no Android, com tolerância a pequenos desvios e sem duplicar a ação do navegador.
+- Windows mostra opções de caneta, mouse e teclado; gestos com os dedos ficam apenas no Android.
+
+- Correção do botão lateral da caneta durante hover, borracha temporária e contatos repetidos.
+- Ações independentes de um/dois cliques: ferramenta fixa ou alternância entre duas ferramentas.
+- Atalhos configuráveis de mouse e gravação de teclado no Windows.
+- Toque com dois dedos mais tolerante, separado de pinça e arrasto.
+
+- Importação offline de PDFs e imagens; recebimento de arquivos via Abrir/Compartilhar no Android.
+- Nova aba Atalhos: botão da caneta configurável, borracha temporária e roda de ferramentas por dois cliques. Novas opções desativadas por padrão.
+- Fundo de árvores com opacidade aumentada em 10% em relação ao valor anterior.
+- Para outros apps, use PDF/PNG; arquivos proprietários precisam ser exportados como PDF na origem.
+
 - Preparação para lançamento: testes ampliados de compatibilidade, interface, salvamento e exportação.
 - Roda de cores com bordas suaves, indicador refinado e brilho de 0% a 100%.
 - Consulte VALIDACAO-LANCAMENTO.md no repositório para o alcance real dos testes.
@@ -370,6 +388,8 @@ runtime = ['Permuta Openboard.exe', 'Abrir Permuta.cmd', 'Criar atalho.cmd',
 with zipfile.ZipFile(OUT / windows_name, 'w', zipfile.ZIP_DEFLATED) as z:
     for name in runtime:
         z.write(ROOT / name, 'Permuta Openboard/' + name)
+    for pdf_asset in (ROOT / 'vendor/pdfjs').rglob('*'):
+        if pdf_asset.is_file(): z.write(pdf_asset, 'Permuta Openboard/pdfjs/' + pdf_asset.relative_to(ROOT/'vendor/pdfjs').as_posix())
     z.writestr('Permuta Openboard/COMO USAR.txt', windows_help.encode('utf-8-sig'))
 
 shutil.copy2(ROOT / 'Android/Permuta Openboard Android.apk', OUT / android_name)
@@ -381,7 +401,7 @@ source_files += ['Android/' + name for name in [
     'AndroidManifest.xml', 'Compilar Android.cmd', 'Compilar Android.ps1',
     'Preparar ferramentas.ps1', 'Sincronizar web.cjs', 'Verificar APK.cjs',
     'Testar interface.cjs', 'LICENSE', 'LICENSE-MathJax.txt']]
-for folder in ['vendor/mathjax-3.2.2', 'Android/src', 'Android/res', 'Android/web']:
+for folder in ['vendor/mathjax-3.2.2', 'vendor/pdfjs', 'Android/src', 'Android/res', 'Android/web']:
     source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / folder).rglob('*') if p.is_file()]
 source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / 'tests').glob('*.cjs')]
 source_files += ['assets/floresta-halftone.png', 'assets/PROMPT-fundo.txt']

@@ -1,0 +1,5 @@
+.release/** -text
+vendor/pdfjs/** -text
+Android/web/pdfjs/** -text
+*.png -text
+*.ico -text

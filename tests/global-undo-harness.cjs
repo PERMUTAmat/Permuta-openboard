@@ -1,0 +1,14 @@
+(async()=>{try{
+ const check=(v,m)=>{if(!v)throw Error(m)},wait=ms=>new Promise(r=>setTimeout(r,ms));await wait(300);
+ check(autoShape===true,'shape recognition must default on');check(doubleTapUndo===false&&Object.entries(shortcutPrefs).filter(([k,v])=>typeof v==='boolean').every(([,v])=>v===false)&&shortcutPrefs.keyboardBindings.every(b=>!b.enabled),'shortcuts must default off');
+ library={version:1,books:[]};ensureLibraryOrganization();const b=defaultBook('Desfazer em qualquer região');library.books.push(b);openBook(b);window.PermutaAndroid={setPenShortcutsEnabled(){},setTwoFingerShortcutEnabled(){},hasNativePenContact(){return true}};shortcutPrefs.twoFingerTapEnabled=true;shortcutPrefs.twoFingerTapAction='undo';
+ const add=()=>{checkpoint(new Set());const o={id:uid(),type:'stroke',pen:'ballpoint',color:'#20252b',size:4,opacity:1,points:[{x:100,y:120,p:.5},{x:140,y:120,p:.5}]};currentLayer().objects.push(o);reindex();return o.id},exists=id=>currentLayer().objects.some(o=>o.id===id),tap=async(x,y)=>{const d=devicePixelRatio||1;window.permutaNativeTwoFingerTap(x*d,y*d,(x+35)*d,(y+5)*d);await wait(70)};
+ const locations=[[3,3],[innerWidth-60,innerHeight-30],[5,innerHeight/2],[innerWidth/2,60],[innerWidth/2,innerHeight-25]];
+ for(const [x,y] of locations){const id=add();pointers.set(555,{x:20,y:20,type:'pen'});nativePenContactActive=false;await tap(x,y);check(!exists(id),'undo failed far from stroke at '+x+','+y);check(history.length===0,'unexpected remaining undo entry')}
+ book.view={x:-12000,y:-18000,z:4};let id=add();await tap(innerWidth-100,innerHeight-100);check(!exists(id),'undo depended on zoom or distant view');
+ book.pageFormat='A4';book.pageCount=3;book.view={x:50,y:-2400,z:1};id=add();await tap(5,20);check(!exists(id),'undo failed outside page area');
+ id=add();const r=over.getBoundingClientRect(),x=r.left+Math.min(400,r.width/2),y=r.top+Math.min(300,r.height/2);captureTwoFingerUndoBaseline({clientX:x,clientY:y});checkpoint(new Set());await tap(x,y);check(!exists(id)&&history.length===0,'empty interaction checkpoint swallowed undo');
+ shortcutPrefs.twoFingerTapAction='redo';await tap(5,20);check(exists(id),'redo failed outside drawing region');shortcutPrefs.twoFingerTapAction='undo';nativePenContactActive=true;await tap(5,20);check(exists(id),'undo fired during real pen contact');nativePenContactActive=false;
+ const settings=openSettings();check(document.querySelector('[name="autoShape"]').checked,'default recognition checkbox off');await tap(5,20);check(exists(id),'undo fired in settings');$('#modal').close('ok');$('#modal').dispatchEvent(new Event('close'));await settings;
+ await fetch('/test-result',{method:'POST',body:'PASS undo/redo across full screen, far/zoomed/page views, stale hover pointer, empty selection checkpoint, real-contact/modal protection and fresh defaults'});
+ }catch(e){await fetch('/test-result',{method:'POST',body:'FAIL '+e.stack})}})();

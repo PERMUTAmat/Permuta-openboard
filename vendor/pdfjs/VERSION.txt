@@ -1,0 +1,1 @@
+pdfjs-dist 6.5.438 — Mozilla PDF.js; Apache-2.0; official npm tarball integrity verified.
