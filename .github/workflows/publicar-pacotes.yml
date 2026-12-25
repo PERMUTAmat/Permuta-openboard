@@ -53,7 +53,7 @@ jobs:
           node tests/android-storage.test.cjs
           if ($LASTEXITCODE) { throw 'Falha no armazenamento' }
           $hash = (Get-FileHash '.release/Android.apk' -Algorithm SHA256).Hash.ToLower()
-          if ($hash -ne '9a0367cd59b89fa6632e3ef176907cc15feb72bba2d456c96c515051ba91e2bc') { throw 'APK inesperado' }
+          if ($hash -ne '5fcbcde5aca9f860a9d0f9aa97d79abb5bd91437bb6f0679acba25a84597dc6a') { throw 'APK inesperado' }
           Copy-Item '.release/Android.apk' 'Android/Permuta Openboard Android.apk'
           node 'Android/Verificar APK.cjs' 'Android/Permuta Openboard Android.apk'
           if ($LASTEXITCODE) { throw 'APK inválido' }
@@ -68,12 +68,12 @@ jobs:
           if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
           python 'Linux/Empacotar.py'
           if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
-      - name: Publicar versão 0.1.94
+      - name: Publicar versão 0.1.95
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.1.94 --latest --target "${{ github.sha }}" --title "Permuta Openboard 0.1.94" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-0.1.94.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.94.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.94.zip' 'Compartilhar/Permuta-Openboard-Linux-0.1.94.zip' 'Compartilhar/SHA256SUMS.txt'
+          gh release create v0.1.95 --latest --target "${{ github.sha }}" --title "Permuta Openboard 0.1.95" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-0.1.95.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.95.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.95.zip' 'Compartilhar/Permuta-Openboard-Linux-0.1.95.zip' 'Compartilhar/SHA256SUMS.txt'
           if ($LASTEXITCODE) { throw 'Falha ao publicar versão; confira se ela já existe antes de repetir.' }
       - name: Manter somente a versão atual
         shell: pwsh
@@ -81,9 +81,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $latest = gh api repos/PERMUTAmat/Permuta-openboard/releases/latest | ConvertFrom-Json
-          if ($LASTEXITCODE -or $latest.tag_name -ne 'v0.1.94' -or $latest.assets.Count -ne 5) { throw 'A publicação não foi confirmada; versão anterior preservada.' }
-          $previous = gh api repos/PERMUTAmat/Permuta-openboard/releases/tags/v0.1.93 | ConvertFrom-Json
+          if ($LASTEXITCODE -or $latest.tag_name -ne 'v0.1.95' -or $latest.assets.Count -ne 5) { throw 'A publicação não foi confirmada; versão anterior preservada.' }
+          $previous = gh api repos/PERMUTAmat/Permuta-openboard/releases/tags/v0.1.94 | ConvertFrom-Json
           if ($LASTEXITCODE) { throw 'Não foi possível verificar a versão anterior.' }
-          if ($previous.id -ne 497639548) { throw 'Identificador inesperado; versão anterior preservada.' }
-          gh release delete v0.1.93 --repo PERMUTAmat/Permuta-openboard --yes --cleanup-tag
+          if ($previous.id -ne 497647425) { throw 'Identificador inesperado; versão anterior preservada.' }
+          gh release delete v0.1.94 --repo PERMUTAmat/Permuta-openboard --yes --cleanup-tag
           if ($LASTEXITCODE) { throw 'Não foi possível remover a versão anterior.' }
