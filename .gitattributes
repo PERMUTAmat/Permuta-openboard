@@ -3,3 +3,5 @@ vendor/pdfjs/** -text
 Android/web/pdfjs/** -text
 *.png -text
 *.ico -text
+
+Linux/** text eol=lf
