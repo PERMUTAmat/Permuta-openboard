@@ -1,0 +1,11 @@
+// A public release check: no account, library content or device identifiers.
+(()=>{
+ 'use strict';
+ const endpoint='https://api.github.com/repos/PERMUTAmat/Permuta-openboard/releases/latest',download='https://github.com/PERMUTAmat/Permuta-openboard/releases/latest';
+ const current=document.querySelector('meta[name="permuta-version"]')?.content,cacheKey='permuta-release-check-v1';
+ const parts=v=>/^v?\d+\.\d+\.\d+$/.test(v||'')?v.replace(/^v/,'').split('.').map(Number):null;
+ const newer=(a,b)=>{a=parts(a);b=parts(b);if(!a||!b)return false;for(let i=0;i<3;i++){if(a[i]!==b[i])return a[i]>b[i]}return false};
+ function show(tag){if(!newer(tag,current))return;let notice=document.getElementById('updateNotice');if(!notice){notice=document.createElement('aside');notice.id='updateNotice';notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');document.querySelector('#home .home-head')?.after(notice)}notice.replaceChildren();const text=document.createElement('strong');text.textContent='Nova versão '+tag.replace(/^v/,'')+' disponível';const link=document.createElement('a');link.href=download;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Baixar atualização';link.addEventListener('click',e=>{if(window.PermutaAndroid?.openDownloadPage){e.preventDefault();window.PermutaAndroid.openDownloadPage()}});notice.append(text,link)}
+ async function check(){if(!parts(current))return;let cached;try{cached=JSON.parse(localStorage.getItem(cacheKey)||'null')}catch{}if(cached&&Date.now()-cached.time>=0&&Date.now()-cached.time<3600000){show(cached.tag);return}const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),6000);try{const response=await fetch(endpoint,{signal:abort.signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{Accept:'application/vnd.github+json'}});if(!response.ok)return;const release=await response.json();if(release.draft||release.prerelease||!parts(release.tag_name))return;try{localStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),tag:release.tag_name}))}catch{}show(release.tag_name)}catch{}finally{clearTimeout(timer)}}
+ const version=document.createElement('small');version.id='installedVersion';version.textContent='Versão '+(current||'desconhecida');document.getElementById('home')?.append(version);window.PermutaUpdates={check,newer,current};check();
+})();

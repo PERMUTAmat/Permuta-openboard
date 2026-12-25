@@ -244,7 +244,7 @@ Aplicativo gratuito e de código aberto para escrita à mão, matemática e geom
 - Texto comum e LaTeX: Proporção ativada por padrão, com deformação independente em largura e altura ao desmarcar.
 - Reconhecimento por espera de parábolas e ondas de seno/cosseno, com opção em Formas e Configurações. Parábolas possuem três pontos de ajuste.
 
-- Mover objetos para outra camada mantém a camada de origem ativa no Windows e Android.
+- Mover objetos para outra camada mantém a camada de origem ativa no Windows, Android e Linux.
 - Android: toque edita texto com a ferramenta Texto; arrasto move, e seleção pelo dedo permite mover/ampliar também com a caneta.
 - Alças de textos comuns e LaTeX ampliam o conteúdo proporcionalmente, mantendo o canto oposto fixo; área de toque maior nas alças do editor.
 
@@ -280,7 +280,7 @@ Aplicativo gratuito e de código aberto para escrita à mão, matemática e geom
 - Arrasto com inércia ativado por padrão em 35%, com intensidade regulável.
 - Controles deslizantes de opacidade nas configurações.
 - Novos triângulos e polígonos com Proporção ligada por padrão e opção de desligar.
-- Ajustes disponíveis no Windows e Android.
+- Ajustes disponíveis no Windows, Android e Linux.
 
 ## Correção de imagens incluída
 
@@ -383,7 +383,7 @@ for name in ['LICENSE', 'LICENSE-MathJax.txt']:
     shutil.copy2(ROOT / name, OUT / name)
 
 runtime = ['Permuta Openboard.exe', 'Abrir Permuta.cmd', 'Criar atalho.cmd',
-           'app.js', 'index.html', 'style.css', 'geometry.js',
+           'app.js', 'index.html', 'style.css', 'geometry.js', 'update-check.js',
            'icone-permuta.ico', 'icone-permuta.png', 'LICENSE', 'LICENSE-MathJax.txt']
 with zipfile.ZipFile(OUT / windows_name, 'w', zipfile.ZIP_DEFLATED) as z:
     for name in runtime:
@@ -401,10 +401,10 @@ source_files += ['Android/' + name for name in [
     'AndroidManifest.xml', 'Compilar Android.cmd', 'Compilar Android.ps1',
     'Preparar ferramentas.ps1', 'Sincronizar web.cjs', 'Verificar APK.cjs',
     'Testar interface.cjs', 'LICENSE', 'LICENSE-MathJax.txt']]
-for folder in ['vendor/mathjax-3.2.2', 'vendor/pdfjs', 'Android/src', 'Android/res', 'Android/web']:
-    source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / folder).rglob('*') if p.is_file()]
+for folder in ['vendor/mathjax-3.2.2', 'vendor/pdfjs', 'Android/src', 'Android/res', 'Android/web', 'Linux']:
+    source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc']
 source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / 'tests').glob('*.cjs')]
-source_files += ['assets/floresta-halftone.png', 'assets/PROMPT-fundo.txt']
+source_files += ['assets/floresta-halftone.png', 'assets/PROMPT-fundo.txt', 'tests/linux-launcher.test.py']
 source_files = sorted(set(source_files))
 source_prefix = f'Permuta-Openboard-Codigo-Fonte-{version}/'
 ignore = '''dados/

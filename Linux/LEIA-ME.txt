@@ -1,0 +1,18 @@
+PERMUTA OPENBOARD — LINUX
+
+1. Extraia TODO o ZIP para uma pasta.
+2. No gerenciador de arquivos, permita executar "Abrir Permuta.sh" e abra-o.
+   Ou abra um terminal nessa pasta e execute: sh "Abrir Permuta.sh"
+3. Requer Python 3.9 ou superior e um navegador atualizado.
+   Chrome/Chromium/Edge abrem uma janela de aplicativo; Firefox usa uma aba.
+   Não é necessário instalar módulos Python, Node ou Wine.
+
+Os quadros ficam em ~/.local/share/permuta-openboard
+(ou $XDG_DATA_HOME/permuta-openboard, caso definido).
+O arquivo biblioteca.json.bak contém a cópia anterior do salvamento.
+Exporte backups .permuta para transferir entre Windows, Android e Linux.
+O servidor atende somente 127.0.0.1, sem compartilhar quadros na rede.
+Ao atualizar, substitua a pasta do aplicativo; preserve a pasta de dados.
+
+O motor de desenho é o mesmo das outras versões. Pressão, botão da caneta,
+rejeição de palma e desempenho dependem do navegador, driver e hardware.

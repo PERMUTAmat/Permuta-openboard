@@ -10,7 +10,28 @@ concurrency:
   group: publicar-pacotes
   cancel-in-progress: false
 jobs:
+  linux:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Testar Linux real e regressões do motor
+        shell: bash
+        run: |
+          set -e
+          python3 tests/linux-launcher.test.py
+          export PERMUTA_BROWSER="$(command -v google-chrome || command -v chromium)"
+          test -n "$PERMUTA_BROWSER"
+          for suite in tool-opacity latex-size-opacity fill-first-selection update-notice shape-style image-ink-group text-transform android-text-layers first-shape-proportion regular-polygon latex-lines navigation-lock pinch-perf interoperability contact-regression xiaomi; do
+            node tests/browser-check.cjs --"$suite"
+          done
+          python3 Linux/Empacotar.py
   publicar:
+    needs: linux
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +51,7 @@ jobs:
           node tests/android-storage.test.cjs
           if ($LASTEXITCODE) { throw 'Falha no armazenamento' }
           $hash = (Get-FileHash '.release/Android.apk' -Algorithm SHA256).Hash.ToLower()
-          if ($hash -ne '0a4182a36cec7def5bdc9d50b1f18d2faa551198674c56464f8049c151a77f81') { throw 'APK inesperado' }
+          if ($hash -ne '3dae61bf89f41a379f9c2522adad78ae9fe29dec6fa95e2d56948fc695064171') { throw 'APK inesperado' }
           Copy-Item '.release/Android.apk' 'Android/Permuta Openboard Android.apk'
           node 'Android/Verificar APK.cjs' 'Android/Permuta Openboard Android.apk'
           if ($LASTEXITCODE) { throw 'APK inválido' }
@@ -43,12 +64,14 @@ jobs:
           if ($LASTEXITCODE) { throw 'Falha ao compilar Windows' }
           python 'Preparar compartilhamento.py'
           if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
-      - name: Publicar versão 0.1.91
+          python 'Linux/Empacotar.py'
+          if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
+      - name: Publicar versão 0.1.92
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.1.91 --latest --target "${{ github.sha }}" --title "Permuta Openboard 0.1.91" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-0.1.91.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.91.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.91.zip' 'Compartilhar/SHA256SUMS.txt'
+          gh release create v0.1.92 --latest --target "${{ github.sha }}" --title "Permuta Openboard 0.1.92" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-0.1.92.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.92.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.92.zip' 'Compartilhar/Permuta-Openboard-Linux-0.1.92.zip' 'Compartilhar/SHA256SUMS.txt'
           if ($LASTEXITCODE) { throw 'Falha ao publicar versão; confira se ela já existe antes de repetir.' }
       - name: Manter somente a versão atual
         shell: pwsh
@@ -56,9 +79,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $latest = gh api repos/PERMUTAmat/Permuta-openboard/releases/latest | ConvertFrom-Json
-          if ($LASTEXITCODE -or $latest.tag_name -ne 'v0.1.91' -or $latest.assets.Count -ne 4) { throw 'A publicação não foi confirmada; versão anterior preservada.' }
-          $previous = gh api repos/PERMUTAmat/Permuta-openboard/releases/tags/v0.1.90 | ConvertFrom-Json
+          if ($LASTEXITCODE -or $latest.tag_name -ne 'v0.1.92' -or $latest.assets.Count -ne 5) { throw 'A publicação não foi confirmada; versão anterior preservada.' }
+          $previous = gh api repos/PERMUTAmat/Permuta-openboard/releases/tags/v0.1.91 | ConvertFrom-Json
           if ($LASTEXITCODE) { throw 'Não foi possível verificar a versão anterior.' }
-          if ($previous.id -ne 497548611) { throw 'Identificador inesperado; versão anterior preservada.' }
-          gh release delete v0.1.90 --repo PERMUTAmat/Permuta-openboard --yes --cleanup-tag
+          if ($previous.id -ne 497555302) { throw 'Identificador inesperado; versão anterior preservada.' }
+          gh release delete v0.1.91 --repo PERMUTAmat/Permuta-openboard --yes --cleanup-tag
           if ($LASTEXITCODE) { throw 'Não foi possível remover a versão anterior.' }

@@ -167,11 +167,11 @@ public class MainActivity extends Activity {
 
             @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
 
-                Uri uri=request.getUrl();if(!isLocal(uri)){android.util.Log.e("PermutaAssets","Blocked resource: "+uri);return response(403,"Forbidden","text/plain",new byte[0]);}
+                Uri uri=request.getUrl();if("https".equals(uri.getScheme())&&"api.github.com".equals(uri.getHost())&&"/repos/PERMUTAmat/Permuta-openboard/releases/latest".equals(uri.getPath())&&"GET".equals(request.getMethod()))return null;if(!isLocal(uri)){android.util.Log.e("PermutaAssets","Blocked resource: "+uri);return response(403,"Forbidden","text/plain",new byte[0]);}
 
                 String path=uri.getPath();if(path!=null&&(path.startsWith("/recent-image/")||path.startsWith("/recent-thumb/"))){boolean thumbnail=path.startsWith("/recent-thumb/");Uri image=recentImages.get(path.substring(thumbnail?"/recent-thumb/".length():"/recent-image/".length()));if(image==null)return response(404,"Not Found","text/plain",new byte[0]);try{if(thumbnail)return response(200,"OK","image/png",recentThumbnail(image));try(InputStream input=getContentResolver().openInputStream(image)){String mime=getContentResolver().getType(image);if(input==null||mime==null||!mime.startsWith("image/"))throw new IOException();return response(200,"OK",mime,readImageLimited(input));}}catch(Exception ex){return response(403,"Unavailable","text/plain",new byte[0]);}}if("/".equals(path))path="/index.html";
 
-                Map<String,String> types=new HashMap<>();types.put("index.html","text/html");types.put("app.js","text/javascript");types.put("geometry.js","text/javascript");types.put("style.css","text/css");types.put("android-storage.js","text/javascript");types.put("android-ui.js","text/javascript");types.put("android-navigation.js","text/javascript");types.put("android.css","text/css");
+                Map<String,String> types=new HashMap<>();types.put("index.html","text/html");types.put("app.js","text/javascript");types.put("update-check.js","text/javascript");types.put("geometry.js","text/javascript");types.put("style.css","text/css");types.put("android-storage.js","text/javascript");types.put("android-ui.js","text/javascript");types.put("android-navigation.js","text/javascript");types.put("android.css","text/css");
 
                 String name=path.startsWith("/")?path.substring(1):path;
                 if(name.startsWith("pdfjs/")&&!name.contains("..")&&!name.contains("\\"))types.put(name,name.endsWith(".mjs")?"text/javascript":name.endsWith(".wasm")?"application/wasm":"application/octet-stream");
@@ -282,7 +282,7 @@ public class MainActivity extends Activity {
 
     private boolean isLocal(Uri uri){return "https".equals(uri.getScheme())&&HOST.equals(uri.getHost());}
 
-    private WebResourceResponse response(int status,String reason,String mime,byte[] bytes){Map<String,String> headers=new HashMap<>();headers.put("Cache-Control","no-store");headers.put("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'");return new WebResourceResponse(mime,"UTF-8",status,reason,headers,new ByteArrayInputStream(bytes));}
+    private WebResourceResponse response(int status,String reason,String mime,byte[] bytes){Map<String,String> headers=new HashMap<>();headers.put("Cache-Control","no-store");headers.put("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'");return new WebResourceResponse(mime,"UTF-8",status,reason,headers,new ByteArrayInputStream(bytes));}
 
     private static byte[] readAll(InputStream input)throws IOException{ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[32768];int n;while((n=input.read(buffer))!=-1)out.write(buffer,0,n);return out.toByteArray();}
 
@@ -293,6 +293,8 @@ public class MainActivity extends Activity {
     private String error(String message){JSONObject value=new JSONObject();try{value.put("error",message);}catch(Exception ignored){}return value.toString();}
 
     public class StorageBridge {
+        @JavascriptInterface public void openDownloadPage(){runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/PERMUTAmat/Permuta-openboard/releases/latest")));}catch(Exception ignored){}});}
+
 
         @JavascriptInterface public void listRecentImages(String token,boolean requestAccess){if(token==null||token.length()>80)return;runOnUiThread(()->{if(requestAccess&&!canReadImages()){if(recentPermissionToken!=null)return;recentPermissionToken=token;String[] permissions=Build.VERSION.SDK_INT>=34?new String[]{imagePermission(),"android.permission.READ_MEDIA_VISUAL_USER_SELECTED"}:new String[]{imagePermission()};requestPermissions(permissions,103);}else loadRecentImages(token);});}
 
