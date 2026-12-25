@@ -1,4 +1,4 @@
-# Permuta Openboard 0.1.87
+# Permuta Openboard 0.1.88
 
 Aplicativo gratuito para escrita, matemática e anotações.
 
@@ -6,12 +6,15 @@ Aplicativo gratuito para escrita, matemática e anotações.
 
 Desça até **Assets** abaixo e escolha:
 
-- **Windows:** `Permuta-Openboard-Windows-0.1.87.zip` — extraia tudo e abra **Permuta Openboard.exe**.
-- **Android:** `Permuta-Openboard-Android-0.1.87.apk` — baixe no aparelho e instale por cima da versão anterior.
+- **Windows:** `Permuta-Openboard-Windows-0.1.88.zip` — extraia tudo e abra **Permuta Openboard.exe**.
+- **Android:** `Permuta-Openboard-Android-0.1.88.apk` — baixe no aparelho e instale por cima da versão anterior.
 
 O arquivo de código-fonte é opcional.
 
 ## Novidades
+
+- LaTeX: fontes grandes deixam de encolher ao digitar valores como 150; prévia mantém o tamanho real, inclusive ao mudar rapidamente a fonte.
+- Textos novos começam com opacidade de 100%, sem herdar a transparência da caneta; a prévia respeita a opacidade configurada do próprio texto.
 
 - Android: correção da escrita, borracha e texto com o dedo em aparelhos sem caneta ativa, incluindo o POCO X5 Pro testado. Aparelhos com S Pen mantêm o dedo para navegação.
 - Novo modo de entrada em Configurações → Escrita: automático, caneta ou toque.
