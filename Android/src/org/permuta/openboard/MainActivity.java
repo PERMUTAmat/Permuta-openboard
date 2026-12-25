@@ -39,6 +39,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private volatile boolean penShortcutsActive=false;
     private volatile boolean lastPenButton=false;
+    private volatile int penCompatibilityMode=0;
+    private final Set<Integer> heldPenKeys=new HashSet<>();
     private boolean penContactActive=false;
     private JSONArray pendingPenMotion=new JSONArray();
     private boolean penMotionScheduled=false;
@@ -153,7 +155,7 @@ public class MainActivity extends Activity {
 
         web.setWebViewClient(new WebViewClient(){
 
-            @Override public void onPageFinished(WebView view,String url){runPerformanceCheck();web.evaluateJavascript("window.permutaReceiveSharedFile&&window.permutaReceiveSharedFile()",null);}
+            @Override public void onPageFinished(WebView view,String url){runPerformanceCheck();runInputCheck();web.evaluateJavascript("window.permutaReceiveSharedFile&&window.permutaReceiveSharedFile()",null);}
 
 
 
@@ -213,16 +215,30 @@ public class MainActivity extends Activity {
 
     }
 
-    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);captureSharedFile(intent);runPerformanceCheck();}
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);captureSharedFile(intent);runPerformanceCheck();runInputCheck();}
+
+    // Explicit diagnostic intent: no note text, images or personal data.
+    private void runInputCheck(){
+        if(!getIntent().getBooleanExtra("permutaInputCheck",false))return;
+        getIntent().removeExtra("permutaInputCheck");
+        web.postDelayed(()->web.evaluateJavascript("(()=>{if(typeof getPreferences!=='function')return;console.error('PERMUTA_INPUT_CHECK '+JSON.stringify({capabilities:JSON.parse(PermutaAndroid.getInputCapabilities()),mode:androidInputMode,stylus:androidStylusAvailable,fingerInk:androidFingerInk(),tool:tool,temporary:!!temporaryPenTool,contact:nativePenContactActive,editing:!!textEditing,view:typeof book!=='undefined'&&book?book.view:null,counts:typeof book!=='undefined'&&book?book.layers.map(l=>l.objects.reduce((v,o)=>(v[o.type]=(v[o.type]||0)+1,v),{})):[]}));})()",null),900);
+    }
 
     private void runPerformanceCheck(){if(!getIntent().getBooleanExtra("permutaPerformance",false))return;String file="navigation".equals(getIntent().getStringExtra("permutaPerformanceMode"))?"navigation-check.js":"performance-check.js";getIntent().removeExtra("permutaPerformance");web.postDelayed(()->{try(InputStream in=getAssets().open(file)){web.evaluateJavascript(new String(readAll(in),StandardCharsets.UTF_8),null);}catch(Exception ex){android.util.Log.e("PermutaPerf","Benchmark unavailable",ex);}},1200);}
 
     private boolean isStylusMotion(android.view.MotionEvent event){return event.getPointerCount()>0&&(event.getToolType(0)==android.view.MotionEvent.TOOL_TYPE_STYLUS||event.isFromSource(android.view.InputDevice.SOURCE_STYLUS));}
     private void setPenButtonState(boolean pressed){if(!penShortcutsActive||pressed==lastPenButton)return;if(!pressed)flushPenMotion();lastPenButton=pressed;web.evaluateJavascript("window.permutaNativePenButton&&window.permutaNativePenButton("+pressed+")",null);}
-    private void notifyPenButton(android.view.MotionEvent event){if(!penShortcutsActive||web==null||!isStylusMotion(event))return;int action=event.getActionMasked(),mask=android.view.MotionEvent.BUTTON_STYLUS_PRIMARY|android.view.MotionEvent.BUTTON_STYLUS_SECONDARY|android.view.MotionEvent.BUTTON_SECONDARY;if(action==android.view.MotionEvent.ACTION_BUTTON_RELEASE&&(event.getActionButton()&mask)!=0||action==android.view.MotionEvent.ACTION_HOVER_EXIT||action==android.view.MotionEvent.ACTION_CANCEL){setPenButtonState(false);return;}boolean pressed=(event.getButtonState()&mask)!=0||action==android.view.MotionEvent.ACTION_BUTTON_PRESS&&(event.getActionButton()&mask)!=0;if(!pressed&&lastPenButton&&(action==android.view.MotionEvent.ACTION_DOWN||action==android.view.MotionEvent.ACTION_MOVE||action==android.view.MotionEvent.ACTION_UP))return;setPenButtonState(pressed);}
+    private void notifyPenButton(android.view.MotionEvent event){if(!penShortcutsActive||web==null||!isStylusMotion(event))return;int action=event.getActionMasked(),mask=android.view.MotionEvent.BUTTON_STYLUS_PRIMARY|android.view.MotionEvent.BUTTON_STYLUS_SECONDARY|android.view.MotionEvent.BUTTON_SECONDARY;if(action==android.view.MotionEvent.ACTION_BUTTON_RELEASE&&(event.getActionButton()&mask)!=0||action==android.view.MotionEvent.ACTION_HOVER_EXIT||action==android.view.MotionEvent.ACTION_CANCEL){setPenButtonState(!heldPenKeys.isEmpty());return;}boolean pressed=(event.getButtonState()&mask)!=0||action==android.view.MotionEvent.ACTION_BUTTON_PRESS&&(event.getActionButton()&mask)!=0;if(!pressed&&lastPenButton&&(action==android.view.MotionEvent.ACTION_DOWN||action==android.view.MotionEvent.ACTION_MOVE||action==android.view.MotionEvent.ACTION_UP))return;setPenButtonState(pressed||!heldPenKeys.isEmpty());}
     @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent event){notifyPenButton(event);if(penShortcutsActive&&isStylusMotion(event)&&(event.getActionMasked()==android.view.MotionEvent.ACTION_BUTTON_PRESS||event.getActionMasked()==android.view.MotionEvent.ACTION_BUTTON_RELEASE))return true;return super.dispatchGenericMotionEvent(event);}
     @Override public boolean dispatchTouchEvent(android.view.MotionEvent event){notifyPenButton(event);notifyPenContact(event);trackTwoFingerShortcut(event);return super.dispatchTouchEvent(event);}
-    @Override public boolean dispatchKeyEvent(android.view.KeyEvent event){int code=event.getKeyCode();if(penShortcutsActive&&(code==android.view.KeyEvent.KEYCODE_STYLUS_BUTTON_PRIMARY||code==android.view.KeyEvent.KEYCODE_STYLUS_BUTTON_SECONDARY)){if(event.getRepeatCount()==0)setPenButtonState(event.getAction()==android.view.KeyEvent.ACTION_DOWN);return true;}return super.dispatchKeyEvent(event);}
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent event){
+        int code=event.getKeyCode();android.view.InputDevice device=event.getDevice();
+        boolean stylus=event.isFromSource(android.view.InputDevice.SOURCE_STYLUS)||device!=null&&device.supportsSource(android.view.InputDevice.SOURCE_STYLUS);
+        boolean keyboard=device!=null&&device.isExternal()&&device.getKeyboardType()==android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC;
+        if(penShortcutsActive&&PenButtonKeys.recognizes(code,stylus,keyboard,device==null?"":device.getName(),Build.MANUFACTURER+" "+Build.BRAND,penCompatibilityMode)){
+            if(event.getRepeatCount()==0){if(event.getAction()==android.view.KeyEvent.ACTION_DOWN)heldPenKeys.add(code);else if(event.getAction()==android.view.KeyEvent.ACTION_UP)heldPenKeys.remove(code);setPenButtonState(!heldPenKeys.isEmpty());}return true;
+        }return super.dispatchKeyEvent(event);
+    }
 
     private void notifyPenContact(android.view.MotionEvent event){if((!penShortcutsActive&&!twoFingerShortcutsActive)||web==null||!isStylusMotion(event))return;int action=event.getActionMasked();
         if(action==android.view.MotionEvent.ACTION_MOVE){if(penShortcutsActive&&lastPenButton&&penContactActive)queuePenMotion(event);return;}
@@ -281,7 +297,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void listRecentImages(String token,boolean requestAccess){if(token==null||token.length()>80)return;runOnUiThread(()->{if(requestAccess&&!canReadImages()){if(recentPermissionToken!=null)return;recentPermissionToken=token;String[] permissions=Build.VERSION.SDK_INT>=34?new String[]{imagePermission(),"android.permission.READ_MEDIA_VISUAL_USER_SELECTED"}:new String[]{imagePermission()};requestPermissions(permissions,103);}else loadRecentImages(token);});}
 
         @JavascriptInterface public void listRecentImagesPage(String token,int offset){if(token==null||token.length()>80||offset<0||offset>100000)return;loadRecentImages(token,offset);}
-        @JavascriptInterface public void setPenShortcutsEnabled(boolean enabled){penShortcutsActive=enabled;if(!enabled){lastPenButton=false;penContactActive=false;web.post(()->web.evaluateJavascript("window.permutaNativePenContact&&window.permutaNativePenContact(false);window.permutaNativePenButton&&window.permutaNativePenButton(false)",null));}}
+        @JavascriptInterface public void setPenShortcutsEnabled(boolean enabled){penShortcutsActive=enabled;if(!enabled){lastPenButton=false;penContactActive=false;web.post(()->heldPenKeys.clear());web.post(()->web.evaluateJavascript("window.permutaNativePenContact&&window.permutaNativePenContact(false);window.permutaNativePenButton&&window.permutaNativePenButton(false)",null));}}
+        @JavascriptInterface public String getInputCapabilities(){boolean stylus=false;for(int id:android.view.InputDevice.getDeviceIds()){android.view.InputDevice d=android.view.InputDevice.getDevice(id);if(d!=null&&d.supportsSource(android.view.InputDevice.SOURCE_STYLUS)){stylus=true;break;}}return "{\"stylus\":"+stylus+"}";}
+        @JavascriptInterface public void setPenButtonCompatibility(String mode){penCompatibilityMode="xiaomi".equals(mode)?1:"standard".equals(mode)?2:0;}
         @JavascriptInterface public boolean hasNativePenContact(){return true;}
         @JavascriptInterface public boolean hasNativePenMotion(){return true;}
         @JavascriptInterface public void setTwoFingerShortcutEnabled(boolean enabled){twoFingerShortcutsActive=enabled;if(!enabled)runOnUiThread(()->resetTwoFingerTap());}
@@ -312,7 +330,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==101&&chooser!=null){chooser.onReceiveValue(result==RESULT_OK&&data!=null&&data.getData()!=null?new Uri[]{data.getData()}:null);chooser=null;}if(request==102){byte[] bytes=exportBytes;exportBytes=null;if(result==RESULT_OK&&data!=null&&bytes!=null){Uri uri=data.getData();new Thread(()->{try(OutputStream out=getContentResolver().openOutputStream(uri)){if(out==null)throw new IOException();out.write(bytes);message("Arquivo salvo.");}catch(Exception e){message("Falha ao salvar o arquivo.");}},"Permuta-export").start();}}}
 
-    @Override protected void onPause(){flushPenMotion();penContactActive=false;resetTwoFingerTap();web.evaluateJavascript("window.permutaNativePenContact&&window.permutaNativePenContact(false)",null);if(lastPenButton)setPenButtonState(false);web.evaluateJavascript("if(typeof persist==='function')persist(true)",null);super.onPause();}
+    @Override protected void onPause(){heldPenKeys.clear();flushPenMotion();penContactActive=false;resetTwoFingerTap();web.evaluateJavascript("window.permutaNativePenContact&&window.permutaNativePenContact(false)",null);if(lastPenButton)setPenButtonState(false);web.evaluateJavascript("if(typeof persist==='function')persist(true)",null);super.onPause();}
 
     private void handleBack(){web.evaluateJavascript("window.permutaAndroidBack?window.permutaAndroidBack():false",null);}
 

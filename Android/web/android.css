@@ -33,3 +33,23 @@ html.android-tablet,html.android-tablet body{overscroll-behavior:none;-webkit-ta
 .android-tablet .head-actions{width:242px}.android-tablet .head-actions>button{flex-shrink:0}.android-tablet .tools{right:270px;width:calc(100% - 270px)}
 
 #androidImagePanel .image-insert-actions{display:flex;flex-shrink:0;border-top:1px solid #eff1ee}#androidImagePanel .image-insert-actions button{width:auto;flex:1;gap:7px;padding:14px 10px;font-size:14px;white-space:nowrap;border-top:0}#androidImagePanel .image-insert-actions .image-pdf{border-left:1px solid #eff1ee}
+
+/* On phones keep the full tool strip scrollable, rather than squeezing it
+   between the tablet-sized actions. Tablet and desktop dimensions stay intact. */
+@media(max-width:700px){
+ .android-tablet .editor-head{height:148px}
+ .android-tablet .tools{top:41px;left:0;right:0;width:100%;height:55px;padding:6px 10px}
+ .android-tablet .head-actions{top:99px;right:8px;left:8px;width:auto;height:44px;justify-content:flex-end;gap:9px}
+ .android-tablet #stage{top:148px}
+ .android-tablet .properties,.android-tablet .layers{top:154px;max-height:calc(100dvh - 164px)}
+ .android-tablet .settings-layout{display:block;min-width:0}
+ .android-tablet .settings-tabs{display:flex;overflow-x:auto;gap:4px;padding-bottom:8px;border-right:0;border-bottom:1px solid #e1e8e4}
+ .android-tablet .settings-tabs button{flex:0 0 auto;white-space:nowrap;min-height:42px}
+ .android-tablet .settings-fields{grid-template-columns:minmax(0,1fr)}
+ .android-tablet .settings-pages,.android-tablet .settings-page{min-width:0;padding-left:0}
+ .android-tablet .settings-wide{grid-column:1/-1}
+ .android-tablet .inline-text-toolbar{max-width:calc(100vw - 24px)}
+ .android-tablet dialog{padding:18px}
+}
+
+@media(max-width:700px){.android-tablet .properties{column-count:1}.android-tablet .inline-text-toolbar{font-size:12px;max-width:calc(100vw - 24px);overflow-x:auto}.android-tablet .inline-text-toolbar>*{flex-shrink:0}.android-tablet #inlineTextDone{position:sticky;right:0;background:white;z-index:1}.android-tablet .head-actions #help{display:flex!important}.android-tablet .tools .history-controls{order:0}.android-tablet .tools>[data-tool]{order:1}.android-tablet .tools .quick-colors{order:2}.android-tablet .tools .quick-thickness{order:3}}

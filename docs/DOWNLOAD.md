@@ -1,4 +1,4 @@
-# Permuta Openboard 0.1.86
+# Permuta Openboard 0.1.87
 
 Aplicativo gratuito para escrita, matemática e anotações.
 
@@ -6,14 +6,17 @@ Aplicativo gratuito para escrita, matemática e anotações.
 
 Desça até **Assets** abaixo e escolha:
 
-- **Windows:** `Permuta-Openboard-Windows-0.1.86.zip` — extraia tudo e abra **Permuta Openboard.exe**.
-- **Android:** `Permuta-Openboard-Android-0.1.86.apk` — baixe no aparelho e instale.
+- **Windows:** `Permuta-Openboard-Windows-0.1.87.zip` — extraia tudo e abra **Permuta Openboard.exe**.
+- **Android:** `Permuta-Openboard-Android-0.1.87.apk` — baixe no aparelho e instale por cima da versão anterior.
 
 O arquivo de código-fonte é opcional.
 
 ## Novidades
 
-- Correção da borracha temporária do botão da caneta no Android: apagamento contínuo durante o arrasto, incluindo pontos intermediários, e proteção contra eventos atrasados após soltar.
+- Android: correção da escrita, borracha e texto com o dedo em aparelhos sem caneta ativa, incluindo o POCO X5 Pro testado. Aparelhos com S Pen mantêm o dedo para navegação.
+- Novo modo de entrada em Configurações → Escrita: automático, caneta ou toque.
+- Compatibilidade com códigos de botões de canetas Xiaomi/Redmi; os botões físicos ainda precisam de confirmação com a caneta real. Atalhos continuam desativados por padrão.
+- Cabeçalho e editor de texto adaptados às telas de celulares.
 
 - Cadeado: bloqueia zoom e arrasto com um dedo; dois dedos movem a tela sem alterar a escala.
 - Opção para ocultar a barra de zoom em Configurações → Fundos.
