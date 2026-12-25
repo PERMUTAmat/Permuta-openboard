@@ -1,4 +1,4 @@
-# Permuta Openboard 0.1.93
+# Permuta Openboard 0.1.94
 
 Aplicativo gratuito para escrita, matemática e anotações.
 
@@ -6,14 +6,16 @@ Aplicativo gratuito para escrita, matemática e anotações.
 
 Desça até **Assets** abaixo e escolha:
 
-- **Windows:** `Permuta-Openboard-Windows-0.1.93.zip` — extraia tudo e abra **Permuta Openboard.exe**.
-- **Android:** `Permuta-Openboard-Android-0.1.93.apk` — baixe no aparelho e instale por cima da versão anterior.
+- **Windows:** `Permuta-Openboard-Windows-0.1.94.zip` — extraia tudo e abra **Permuta Openboard.exe**.
+- **Android:** `Permuta-Openboard-Android-0.1.94.apk` — baixe no aparelho e instale por cima da versão anterior.
 
-- **Linux:** `Permuta-Openboard-Linux-0.1.93.zip` — extraia tudo e execute `sh "Abrir Permuta.sh"`. Requer Python 3.9+ e navegador atualizado.
+- **Linux:** `Permuta-Openboard-Linux-0.1.94.zip` — extraia tudo e execute `sh "Abrir Permuta.sh"`. Requer Python 3.9+ e navegador atualizado.
 
 O arquivo de código-fonte é opcional.
 
 ## Novidades
+
+- Publicação para validar o aviso de atualização da versão 0.1.93. Mantém as funções e correções anteriores.
 
 - Aviso visível na tela inicial quando uma nova versão está disponível no GitHub, com acesso direto ao download. A versão instalada também aparece no início.
 - Primeiro porte Linux, com o mesmo motor de desenho, salvamento local e backups compatíveis.
