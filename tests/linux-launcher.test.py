@@ -25,7 +25,7 @@ class LinuxServerTests(unittest.TestCase):
   self.assertEqual((status,body),(206,b'%PDF'));self.assertEqual(headers['Content-Range'],'bytes 0-3/9')
   self.assertEqual(self.request('/api/pdf/../biblioteca.json')[0],404)
  def test_atomic_unicode_backup_and_bad_input(self):
-  original={'version':1,'books':[{'id':'teste','name':'Anotação α','layers':[]}]};body=json.dumps(original,ensure_ascii=False).encode()
+  original={'version':1,'books':[{'id':'teste','name':'AnotaÃ§Ã£o Î±','layers':[]}]};body=json.dumps(original,ensure_ascii=False).encode()
   self.assertEqual(self.request('/api/state',body)[0],200);self.assertEqual(json.loads(self.request('/api/state')[1]),original)
   self.assertEqual(self.request('/api/state',b'not-json')[0],400);self.assertEqual(json.loads(self.request('/api/state')[1]),original)
   self.assertEqual(self.request('/api/state',b'{"version":1,"books":[]}')[0],200)
@@ -36,7 +36,7 @@ class LinuxPackagingTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp);(root/'Linux').mkdir();(root/'Android').mkdir()
    (root/'Android/AndroidManifest.xml').write_text('<manifest android:versionName="0.0.1"/>')
-   for name in ['index.html','app.js','geometry.js','style.css','update-check.js','file-gallery.js','pdf-pages.js','pdf-sources.js','pdf-study.js','pdf-split.js','icone-permuta.png','LICENSE','LICENSE-MathJax.txt']:(root/name).write_bytes(b'test\r\n')
+   for name in ['index.html','app.js','geometry.js','style.css','update-check.js','file-gallery.js','pdf-pages.js','pdf-sources.js','pdf-study.js','pdf-split.js','icone-permuta.png','LICENSE','LICENSE-MathJax.txt','LICENSE-PDFLib.txt']:(root/name).write_bytes(b'test\r\n')
    for name in ['permuta.py','LEIA-ME.txt']:(root/'Linux'/name).write_bytes(b'test\r\n')
    (root/'Linux/Abrir Permuta.sh').write_bytes(b'#!/bin/sh\r\nexit 0\r\n')
    (root/'Linux/Empacotar.py').write_bytes((ROOT/'Linux/Empacotar.py').read_bytes())

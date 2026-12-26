@@ -4,7 +4,7 @@ root=Path(__file__).resolve().parent.parent
 version=re.search(r'versionName="([^"]+)"',(root/'Android/AndroidManifest.xml').read_text(encoding='utf-8')).group(1)
 out=root/'Compartilhar';out.mkdir(exist_ok=True)
 target=out/f'Permuta-Openboard-Linux-{version}.zip'
-files={n:root/n for n in ['index.html','app.js','geometry.js','style.css','update-check.js','file-gallery.js','pdf-study.js','pdf-split.js','pdf-pages.js','pdf-sources.js','icone-permuta.png','LICENSE','LICENSE-MathJax.txt']}
+files={n:root/n for n in ['index.html','app.js','geometry.js','style.css','update-check.js','file-gallery.js','pdf-study.js','pdf-split.js','pdf-pages.js','pdf-sources.js','icone-permuta.png','LICENSE','LICENSE-MathJax.txt','LICENSE-PDFLib.txt']}
 files.update({n:root/'Linux'/n for n in ['permuta.py','Abrir Permuta.sh','LEIA-ME.txt']})
 files.update({'pdfjs/'+p.relative_to(root/'vendor/pdfjs').as_posix():p for p in (root/'vendor/pdfjs').rglob('*') if p.is_file()})
 with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as archive:

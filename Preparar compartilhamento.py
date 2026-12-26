@@ -410,12 +410,12 @@ write('INSTALAR-ANDROID.txt', android_help)
 write('COMO-PUBLICAR.md', publish)
 write('NOTAS-DA-VERSAO.md', release_notes)
 write('TEXTO-PARA-VIDEO.txt', video)
-for name in ['LICENSE', 'LICENSE-MathJax.txt']:
+for name in ['LICENSE', 'LICENSE-MathJax.txt','LICENSE-PDFLib.txt']:
     shutil.copy2(ROOT / name, OUT / name)
 
 runtime = ['Permuta Openboard.exe', 'Abrir Permuta.cmd', 'Criar atalho.cmd',
            'app.js', 'index.html', 'style.css', 'geometry.js', 'update-check.js','file-gallery.js','pdf-study.js','pdf-split.js','pdf-pages.js','pdf-sources.js',
-           'icone-permuta.ico', 'icone-permuta.png', 'LICENSE', 'LICENSE-MathJax.txt']
+           'icone-permuta.ico', 'icone-permuta.png', 'LICENSE', 'LICENSE-MathJax.txt','LICENSE-PDFLib.txt']
 with zipfile.ZipFile(OUT / windows_name, 'w', zipfile.ZIP_DEFLATED) as z:
     for name in runtime:
         z.write(ROOT / name, 'Permuta Openboard/' + name)
@@ -432,10 +432,10 @@ source_files += ['Android/' + name for name in [
     'AndroidManifest.xml', 'Compilar Android.cmd', 'Compilar Android.ps1',
     'Preparar ferramentas.ps1', 'Sincronizar web.cjs', 'Verificar APK.cjs',
     'Testar interface.cjs', 'LICENSE', 'LICENSE-MathJax.txt']]
-for folder in ['vendor/mathjax-3.2.2', 'vendor/pdfjs', 'Android/src', 'Android/res', 'Android/web', 'Linux']:
+for folder in ['vendor/mathjax-3.2.2', 'vendor/pdfjs','vendor/pdf-lib', 'Android/src', 'Android/res', 'Android/web', 'Linux']:
     source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc']
 source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / 'tests').glob('*.cjs')]
-source_files += ['docs/ESTUDO-PDF-E-GALERIA.md','docs/VALIDACAO-0.1.96.md','docs/VALIDACAO-0.1.98.md','docs/VALIDACAO-0.1.99.md','docs/VALIDACAO-0.1.100.md','docs/VALIDACAO-0.1.101.md','docs/VALIDACAO-0.1.102.md','docs/VALIDACAO-0.1.103.md','docs/VALIDACAO-0.1.104.md']
+source_files += ['docs/ESTUDO-PDF-E-GALERIA.md','docs/VALIDACAO-0.1.96.md','docs/VALIDACAO-0.1.98.md','docs/VALIDACAO-0.1.99.md','docs/VALIDACAO-0.1.100.md','docs/VALIDACAO-0.1.101.md','docs/VALIDACAO-0.1.102.md','docs/VALIDACAO-0.1.103.md','docs/VALIDACAO-0.1.105.md']
 source_files += ['assets/floresta-halftone.png', 'assets/PROMPT-fundo.txt', 'tests/linux-launcher.test.py']
 source_files = sorted(set(source_files))
 source_prefix = f'Permuta-Openboard-Codigo-Fonte-{version}/'

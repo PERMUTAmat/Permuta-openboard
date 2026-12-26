@@ -211,3 +211,5 @@ input[type=range]::-webkit-slider-thumb{transition:none}
 .export-extra-options{padding:8px 0}.export-extra-options label{display:flex;align-items:center;gap:9px;margin:10px 0}.export-extra-options input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#397969}.export-extra-options p{font-size:12px;line-height:1.5;margin:8px 0;color:#6e8076}
 
 .study-pin{transition:none!important;touch-action:none;overflow-anchor:none;user-select:none;-webkit-user-select:none}
+
+#properties{z-index:45!important}#layers{z-index:46!important}#selectionActions{z-index:18}#studyReaderPane #selectionActions{z-index:18}
