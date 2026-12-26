@@ -2,7 +2,7 @@ name: Publicar pacotes
 on:
   push:
     paths:
-      - '.release/Android.apk'
+      - '.release/**'
   workflow_dispatch:
 permissions:
   contents: write
