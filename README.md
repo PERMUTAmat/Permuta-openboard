@@ -1,22 +1,17 @@
 # Permuta Openboard
 
-Aplicativo gratuito e de código aberto para escrita à mão, matemática e anotações no Windows, Android e Linux.
+Aplicativo gratuito e de código aberto para escrita à mão, matemática e estudo de PDFs. Windows, Android e Linux.
 
-## Como baixar
+## Baixar
 
-**[Abrir a página de download](https://github.com/PERMUTAmat/Permuta-openboard/releases/latest)**
+Abra a [página de download](https://github.com/PERMUTAmat/Permuta-openboard/releases/latest), desça até **Assets** e escolha:
 
-Desça até **Assets**, como mostrado no vídeo:
+- **Windows:** arquivo **Windows.zip** (com o número da versão no nome). Extraia tudo e abra **Permuta Openboard.exe**.
+- **Android:** arquivo **Android.apk**. Instale por cima da versão anterior.
+- **Linux:** arquivo **Linux.zip**. Extraia e execute `sh "Abrir Permuta.sh"`. Requer Python 3.9+ e navegador atualizado.
 
-- **Windows:** clique em `Permuta-Openboard-Windows-….zip`. Extraia todos os arquivos e abra **Permuta Openboard.exe**.
-- **Android:** clique em `Permuta-Openboard-Android-….apk` no aparelho e instale.
+A versão atual é **0.1.102**. Inclui notas e rascunhos ao lado do PDF, exportação com notas clicáveis e desfazer/refazer geral.
 
-- **Linux:** clique em `Permuta-Openboard-Linux-….zip`. Extraia e execute `sh "Abrir Permuta.sh"` (Python 3.9+ e navegador atualizado).
+Ao atualizar, preserve a pasta `dados` no Windows. Faça backups dos seus quadros. O app não sincroniza automaticamente entre aparelhos.
 
-O código-fonte é opcional; não é necessário baixá-lo para usar o app.
-
-Windows 10/11 com Microsoft Edge · Android 8 ou superior com WebView atualizado.
-
-Ao atualizar, preserve a pasta `dados` no Windows. No Android, instale por cima da versão anterior. Faça backups dos seus quadros.
-
-[Relatar um problema](https://github.com/PERMUTAmat/Permuta-openboard/issues) · [Compatibilidade](VALIDACAO-LANCAMENTO.md) · [Licença](LICENSE)
+Licença MIT. MathJax: Apache 2.0. Bibliotecas de terceiros mantêm suas licenças.

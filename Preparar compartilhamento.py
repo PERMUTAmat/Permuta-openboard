@@ -159,6 +159,37 @@ Veja LICENSE (MIT), LICENSE-MathJax.txt e vendor/mathjax-3.2.2/LICENSE.
 
 release_notes = f'''# Permuta Openboard {version}
 
+## Estudo de PDF e melhorias de navegação
+
+- Arrasto horizontal limitado ao PDF ampliado, com ou sem rascunho; Shift+roda no computador.
+- Prévia rápida e pré-carregamento das páginas próximas; cache distribuído entre as páginas visíveis para evitar recarregamentos contínuos em zoom alto.
+- Passagem de seleções do rascunho ao PDF com divisória roxa e resistência; bloqueio por cadeado e desfazer/refazer nas duas áreas.
+- Controles alinhados à página na faixa externa. Botão ? na tela inicial resume as novidades da versão instalada.
+
+## PDF e rascunho com navegação independente
+
+- Mesmos cálculos de sensibilidade/inércia dos quadros; ajustes próprios em Movimento do PDF.
+- Escrever, grifar e dar zoom no PDF com o rascunho aberto, mantendo conteúdo, seleção, zoom e histórico separados.
+- Dois cadeados exclusivos: bloquear navegação ou edição do PDF, ambos inicialmente desligados.
+- Copiar/colar entre as áreas, sem arrastar objetos de uma para outra; preservação da visualização normal ao salvar.
+- Windows/Linux com mouse, roda e Ctrl+roda; Android com eventos de caneta e pinça.
+
+## Estudo de PDF, notas e galeria
+
+- Leitura parcial de PDFs grandes corrigida no Android, carregamento por demanda, worker PDF separado e reutilização das miniaturas sem invalidar a página inteira.
+- Notas móveis, redimensionáveis, com tela cheia, nome editável e ferramentas normais. Fixar rascunho preserva o zoom anterior e não abre a nota automaticamente.
+- Formatos aplicados imediatamente a novas notas/rascunhos; conversão herda o formato do rascunho. Marcadores permitem mover, duplicar e apagar.
+- Marca-texto preserva o texto do PDF. Escrita e seleção ficam dentro das páginas; cor RGB/opacidade externa configurável.
+- Android abre Recentes por padrão; álbuns mostram capas, com Voltar e fechar. Windows conserva o seletor nativo.
+- Ações Novo quadro e Estudar PDF agrupadas; versões compartilham o mesmo motor.
+
+- Mini galeria limitada à pasta autorizada, com configuração própria e acesso explícito à galeria do aparelho. No Windows, o seletor do sistema continua como padrão.
+- Novo modo Estudar PDF na tela inicial: um ou dois documentos lado a lado, notas ancoradas, rascunhos convertidos em notas, favoritos e painel recolhível.
+- PDFs com até 20.000 páginas por arquivo, limite de 512 MB, renderizados sob demanda. Miniaturas e imagens têm cache limitado.
+- Notas usam as ferramentas normais, salvamento automático e exportação. Rascunho permite rolar o PDF ao lado e fixar seu conteúdo em uma posição.
+- Correção dos vértices e da escala linear de PDFs inseridos como objetos.
+
+
 - Desfazer/refazer por dois dedos em toda a tela do quadro, sem depender da distância do último traço.
 - Correção de etapas vazias de seleção que podiam consumir o desfazer.
 - Novas instalações: atalhos desmarcados e reconhecimento de formas ligado; preferências existentes são preservadas.
@@ -383,7 +414,7 @@ for name in ['LICENSE', 'LICENSE-MathJax.txt']:
     shutil.copy2(ROOT / name, OUT / name)
 
 runtime = ['Permuta Openboard.exe', 'Abrir Permuta.cmd', 'Criar atalho.cmd',
-           'app.js', 'index.html', 'style.css', 'geometry.js', 'update-check.js',
+           'app.js', 'index.html', 'style.css', 'geometry.js', 'update-check.js','file-gallery.js','pdf-study.js','pdf-split.js','pdf-pages.js','pdf-sources.js',
            'icone-permuta.ico', 'icone-permuta.png', 'LICENSE', 'LICENSE-MathJax.txt']
 with zipfile.ZipFile(OUT / windows_name, 'w', zipfile.ZIP_DEFLATED) as z:
     for name in runtime:
@@ -404,6 +435,7 @@ source_files += ['Android/' + name for name in [
 for folder in ['vendor/mathjax-3.2.2', 'vendor/pdfjs', 'Android/src', 'Android/res', 'Android/web', 'Linux']:
     source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc']
 source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / 'tests').glob('*.cjs')]
+source_files += ['docs/ESTUDO-PDF-E-GALERIA.md','docs/VALIDACAO-0.1.96.md','docs/VALIDACAO-0.1.98.md','docs/VALIDACAO-0.1.99.md','docs/VALIDACAO-0.1.100.md','docs/VALIDACAO-0.1.101.md','docs/VALIDACAO-0.1.102.md']
 source_files += ['assets/floresta-halftone.png', 'assets/PROMPT-fundo.txt', 'tests/linux-launcher.test.py']
 source_files = sorted(set(source_files))
 source_prefix = f'Permuta-Openboard-Codigo-Fonte-{version}/'

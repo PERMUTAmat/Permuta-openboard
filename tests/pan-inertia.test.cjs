@@ -57,3 +57,10 @@ test('no motion while held, no animation after long frame suspension',()=>{
  context.pointers.add(1);api.startPanInertia(g.panMotion,{timeStamp:g.panMotion.time+1});tick(170);assert.equal(api.state().session,null);assert.equal(api.state().view.x,0);
  context.pointers.clear();api.startPanInertia(g.panMotion,{timeStamp:g.panMotion.time+1});tick(1000);assert.equal(api.state().session,null);assert.equal(api.state().view.x,0);
 });
+
+test('PDF and board share the same inertia calculation with independent navigation preferences',()=>{
+ const normal=setup(),pdf=setup(),values={panSensitivity:1.5,panInertia:true,panInertiaIntensity:40};pdf.context.book.pdfStudy={};pdf.context.window.PermutaStudy={navigation:b=>b.pdfStudy?values:null};
+ const g1=drag(normal.api,{angle:Math.PI/2}),g2=drag(pdf.api,{angle:Math.PI/2});normal.api.startPanInertia(g1.panMotion,{timeStamp:g1.panMotion.time+1});pdf.api.startPanInertia(g2.panMotion,{timeStamp:g2.panMotion.time+1});
+ for(let time=16;time<=600;time+=16){normal.tick(time);pdf.tick(time)}assert.ok(Math.abs(normal.context.book.view.y-pdf.context.book.view.y)<.0001);
+ pdf.api.stopPanInertia();normal.api.stopPanInertia();values.panSensitivity=3;const g3=drag(pdf.api,{angle:Math.PI/2});assert.ok(Math.abs(g3.panMotion.y-g2.panMotion.y*2)<.0001);assert.equal(normal.context.panSensitivity,1.5);values.panInertia=false;pdf.api.startPanInertia(g3.panMotion,{timeStamp:g3.panMotion.time+1});assert.equal(pdf.api.state().session,null);
+});

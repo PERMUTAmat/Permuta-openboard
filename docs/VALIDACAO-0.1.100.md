@@ -1,0 +1,9 @@
+# Validação local — 0.1.100
+
+- Suíte --study-v4 no motor Windows e no pacote web Android: arrasto horizontal somente quando o PDF excede a largura, limites laterais, Shift+roda, preservação do deslocamento com rascunho, controles alinhados à página, passagem roxa com resistência/tempo, bloqueio por cadeado e desfazer/refazer atômico da transferência.
+- Zoom de 600% com dois PDFs e quatro trechos de páginas visíveis: fila estabiliza, o total de renderizações não cresce ao redesenhar 40 quadros e o cache permanece no orçamento. A resolução é distribuída entre as páginas visíveis; páginas fora da área são removidas primeiro. Prévia e pré-carregamento de páginas próximas permanecem limitados.
+- Samsung SM-X520: confirmou-se que a instalação anterior era 0.1.99. Compilação local 0.1.100 testada no livro real de 835 páginas. Em zoom de 600%, 180 amostras não tiveram quadro vazio e mantiveram contagem de pixels escuros idêntica. Arrasto horizontal ADB no PDF: x passou de -180 para -638,01 sem mudar y; com rascunho, de -180 para -541,73, também sem mudar y. A compilação final retira a depuração do WebView e preserva os quadros.
+- Teste --update-notice: botão ? discreto na tela inicial, resumo de três itens com menos de 100 palavras, sem abrir automaticamente, marcação da versão lida; aviso de versão nova, link confiável e cache continuam verificados.
+- Regressões: estudo v2/v3/split, importação e exportação de 2.005 páginas, cache limitado, opacidade por ferramenta, LaTeX, preenchimento na primeira seleção, grupo imagem/escrita e servidor Linux.
+
+Esta validação não substitui teste com todas as canetas/dispositivos. A interface Linux não foi executada em hardware Linux local; foram usados testes do servidor e do motor compartilhado. Nenhuma publicação no GitHub foi realizada, conforme a instrução mais recente do usuário.
