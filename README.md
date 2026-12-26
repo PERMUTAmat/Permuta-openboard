@@ -10,7 +10,7 @@ Abra a [página de download](https://github.com/PERMUTAmat/Permuta-openboard/rel
 - **Android:** arquivo **Android.apk**. Instale por cima da versão anterior.
 - **Linux:** arquivo **Linux.zip**. Extraia e execute `sh "Abrir Permuta.sh"`. Requer Python 3.9+ e navegador atualizado.
 
-A versão atual é **0.1.105**. Inclui notas e rascunhos ao lado do PDF, exportação com notas clicáveis e desfazer/refazer geral.
+A versão atual é **0.1.106**. Inclui notas e rascunhos ao lado do PDF, exportação com notas clicáveis e desfazer/refazer geral.
 
 Ao atualizar, preserve a pasta `dados` no Windows. Faça backups dos seus quadros. O app não sincroniza automaticamente entre aparelhos.
 

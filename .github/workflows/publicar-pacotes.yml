@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Testar Linux real e regressÃµes do motor
+      - name: Testar Linux real e regressÃƒÂµes do motor
         shell: bash
         run: |
           set -e
@@ -43,21 +43,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verificar cÃ³digo e APK assinado
+      - name: Verificar cÃƒÂ³digo e APK assinado
         shell: pwsh
         run: |
           node --check app.js
-          if ($LASTEXITCODE) { throw 'JavaScript invÃ¡lido' }
+          if ($LASTEXITCODE) { throw 'JavaScript invÃƒÂ¡lido' }
           node --test tests/geometry.test.cjs tests/curves.test.cjs tests/curves-handwriting.test.cjs tests/solids.test.cjs tests/pan-inertia.test.cjs tests/regular-hexagon.test.cjs tests/line-priority.test.cjs tests/library-organization.test.cjs tests/native-two-finger.test.cjs tests/pen-button-keys.test.cjs tests/native-pdf-range.test.cjs
           if ($LASTEXITCODE) { throw 'Falha na geometria' }
           node tests/android-storage.test.cjs
           if ($LASTEXITCODE) { throw 'Falha no armazenamento' }
           $hash = (Get-FileHash '.release/Android.apk' -Algorithm SHA256).Hash.ToLower()
-          if ($hash -ne 'f1d3839488a180c306e38fb528cedd175984b4a394ab408d12804bcab96572b1') { throw 'APK inesperado' }
+          if ($hash -ne '1f44ace39da08e935c0ef6edfb59a9229133925b73ecf94c7b44890080a203a8') { throw 'APK inesperado' }
           Copy-Item '.release/Android.apk' 'Android/Permuta Openboard Android.apk'
           node 'Android/Verificar APK.cjs' 'Android/Permuta Openboard Android.apk'
-          if ($LASTEXITCODE) { throw 'APK invÃ¡lido' }
-      - name: Compilar Windows e montar pacotes pÃºblicos
+          if ($LASTEXITCODE) { throw 'APK invÃƒÂ¡lido' }
+      - name: Compilar Windows e montar pacotes pÃƒÂºblicos
         shell: powershell
         run: |
           node 'Android/Sincronizar web.cjs'
@@ -68,10 +68,10 @@ jobs:
           if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
           python 'Linux/Empacotar.py'
           if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
-      - name: Publicar versÃ£o 0.1.105
+      - name: Publicar versÃƒÂ£o 0.1.106
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.1.105 --latest --target "${{ github.sha }}" --title "Permuta Openboard 0.1.105" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-0.1.105.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.105.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.105.zip' 'Compartilhar/Permuta-Openboard-Linux-0.1.105.zip' 'Compartilhar/SHA256SUMS.txt'
-          if ($LASTEXITCODE) { throw 'Falha ao publicar versÃ£o; confira se ela jÃ¡ existe antes de repetir.' }
+          gh release create v0.1.106 --latest --target "${{ github.sha }}" --title "Permuta Openboard 0.1.106" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-0.1.106.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.106.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.106.zip' 'Compartilhar/Permuta-Openboard-Linux-0.1.106.zip' 'Compartilhar/SHA256SUMS.txt'
+          if ($LASTEXITCODE) { throw 'Falha ao publicar versÃƒÂ£o; confira se ela jÃƒÂ¡ existe antes de repetir.' }

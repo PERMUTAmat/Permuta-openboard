@@ -1,12 +1,12 @@
-# Permuta Openboard 0.1.105
+# Permuta Openboard 0.1.106
 
 ## Baixar
 
 DesÃ§a atÃ© **Assets** e escolha:
 
-- **Windows:** `Permuta-Openboard-Windows-0.1.105.zip` â€” extraia tudo e abra **Permuta Openboard.exe**.
-- **Android:** `Permuta-Openboard-Android-0.1.105.apk` â€” instale por cima da versÃ£o anterior.
-- **Linux:** `Permuta-Openboard-Linux-0.1.105.zip` â€” extraia tudo e execute `sh "Abrir Permuta.sh"`. Requer Python 3.9+ e navegador atualizado.
+- **Windows:** `Permuta-Openboard-Windows-0.1.106.zip` â€” extraia tudo e abra **Permuta Openboard.exe**.
+- **Android:** `Permuta-Openboard-Android-0.1.106.apk` â€” instale por cima da versÃ£o anterior.
+- **Linux:** `Permuta-Openboard-Linux-0.1.106.zip` â€” extraia tudo e execute `sh "Abrir Permuta.sh"`. Requer Python 3.9+ e navegador atualizado.
 
 ## O que mudou
 

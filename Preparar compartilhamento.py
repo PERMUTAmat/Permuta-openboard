@@ -435,7 +435,7 @@ source_files += ['Android/' + name for name in [
 for folder in ['vendor/mathjax-3.2.2', 'vendor/pdfjs','vendor/pdf-lib', 'Android/src', 'Android/res', 'Android/web', 'Linux']:
     source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc']
 source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / 'tests').glob('*.cjs')]
-source_files += ['docs/ESTUDO-PDF-E-GALERIA.md','docs/VALIDACAO-0.1.96.md','docs/VALIDACAO-0.1.98.md','docs/VALIDACAO-0.1.99.md','docs/VALIDACAO-0.1.100.md','docs/VALIDACAO-0.1.101.md','docs/VALIDACAO-0.1.102.md','docs/VALIDACAO-0.1.103.md','docs/VALIDACAO-0.1.105.md']
+source_files += ['docs/ESTUDO-PDF-E-GALERIA.md','docs/VALIDACAO-0.1.96.md','docs/VALIDACAO-0.1.98.md','docs/VALIDACAO-0.1.99.md','docs/VALIDACAO-0.1.100.md','docs/VALIDACAO-0.1.101.md','docs/VALIDACAO-0.1.102.md','docs/VALIDACAO-0.1.103.md','docs/VALIDACAO-0.1.106.md']
 source_files += ['assets/floresta-halftone.png', 'assets/PROMPT-fundo.txt', 'tests/linux-launcher.test.py']
 source_files = sorted(set(source_files))
 source_prefix = f'Permuta-Openboard-Codigo-Fonte-{version}/'
