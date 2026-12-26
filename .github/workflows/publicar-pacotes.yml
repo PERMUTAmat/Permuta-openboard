@@ -26,7 +26,7 @@ jobs:
           python3 tests/linux-launcher.test.py
           export PERMUTA_BROWSER="$(command -v google-chrome || command -v chromium)"
           test -n "$PERMUTA_BROWSER"
-          for suite in pdf-polish pdf-study study-v2 study-v3 study-split study-v4 pdf-large private-gallery gallery-albums tool-opacity latex-size-opacity fill-first-selection update-notice shape-style image-ink-group text-transform android-text-layers first-shape-proportion regular-polygon latex-lines navigation-lock pinch-perf interoperability contact-regression xiaomi; do
+          for suite in canvas-stability pdf-polish pdf-study study-v2 study-v3 study-split study-v4 pdf-large private-gallery gallery-albums tool-opacity latex-size-opacity fill-first-selection update-notice shape-style image-ink-group text-transform android-text-layers first-shape-proportion regular-polygon latex-lines navigation-lock pinch-perf interoperability contact-regression xiaomi; do
             node tests/browser-check.cjs --"$suite"
           done
           python3 Linux/Empacotar.py
@@ -53,7 +53,7 @@ jobs:
           node tests/android-storage.test.cjs
           if ($LASTEXITCODE) { throw 'Falha no armazenamento' }
           $hash = (Get-FileHash '.release/Android.apk' -Algorithm SHA256).Hash.ToLower()
-          if ($hash -ne '1f44ace39da08e935c0ef6edfb59a9229133925b73ecf94c7b44890080a203a8') { throw 'APK inesperado' }
+          if ($hash -ne '482fb5c533f41fdedc25e3cf47a66a247d819ccdde94feeebce81edca3f133ab') { throw 'APK inesperado' }
           Copy-Item '.release/Android.apk' 'Android/Permuta Openboard Android.apk'
           node 'Android/Verificar APK.cjs' 'Android/Permuta Openboard Android.apk'
           if ($LASTEXITCODE) { throw 'APK invÃƒÂ¡lido' }
@@ -68,10 +68,10 @@ jobs:
           if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
           python 'Linux/Empacotar.py'
           if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
-      - name: Publicar versÃƒÂ£o 0.1.106
+      - name: Publicar versÃƒÂ£o 0.1.107
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.1.106 --latest --target "${{ github.sha }}" --title "Permuta Openboard 0.1.106" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-0.1.106.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.106.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.106.zip' 'Compartilhar/Permuta-Openboard-Linux-0.1.106.zip' 'Compartilhar/SHA256SUMS.txt'
+          gh release create v0.1.107 --latest --target "${{ github.sha }}" --title "Permuta Openboard 0.1.107" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-0.1.107.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.107.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.107.zip' 'Compartilhar/Permuta-Openboard-Linux-0.1.107.zip' 'Compartilhar/SHA256SUMS.txt'
           if ($LASTEXITCODE) { throw 'Falha ao publicar versÃƒÂ£o; confira se ela jÃƒÂ¡ existe antes de repetir.' }
