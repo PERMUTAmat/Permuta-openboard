@@ -1,15 +1,20 @@
-# Permuta Openboard 0.1.107
+# Permuta Openboard 1.0.0
 
-## Baixar
-
-DesÃ§a atÃ© **Assets** e escolha:
-
-- **Windows:** `Permuta-Openboard-Windows-0.1.107.zip` â€” extraia tudo e abra **Permuta Openboard.exe**.
-- **Android:** `Permuta-Openboard-Android-0.1.107.apk` â€” instale por cima da versÃ£o anterior.
-- **Linux:** `Permuta-Openboard-Linux-0.1.107.zip` â€” extraia tudo e execute `sh "Abrir Permuta.sh"`. Requer Python 3.9+ e navegador atualizado.
+Escreva, desenhe e estude PDFs com notas e rascunhos lado a lado — gratuitamente, sem assinatura.
 
 ## O que mudou
 
-Fundos e imagens estáveis no Android. Correções no teclado do PDF, nos menus e em Espaço + arrastar no Windows. Miniaturas acompanham a página atual e a barra de ferramentas das notas está mais visível.
+- Sistema de estudo de PDF com anotações, notas pesquisáveis e rascunhos; exportação com notas clicáveis em leitores compatíveis.
+- Melhorias de escrita contínua com caneta no Android e do movimento de formas, imagens e páginas.
+- Laser com brilho e rabiscos que permanecem juntos, com duração e cores personalizáveis.
+- Fundos, incluindo hexagonal, acompanham a proporção do zoom. Controles de geometria mais completos e organizados.
+- Apresentação do GitHub renovada, changelog e indicação clara de versões estáveis e beta.
 
-Ao atualizar, preserve a pasta `dados` no Windows; no Android, instale por cima. FaÃ§a backup dos seus quadros. As notas editÃ¡veis sÃ£o preservadas no backup .permuta; para outros apps, use PDF/PNG.
+## Downloads
+
+- **Windows:** extraia o ZIP e abra Permuta Openboard.exe. Preserve a pasta dados ao atualizar.
+- **Android:** instale o APK por cima da versão anterior, sem desinstalar.
+- **Linux:** extraia o ZIP e execute `sh "Abrir Permuta.sh"`; Python 3.9+ e navegador atualizado.
+- **Código-fonte:** opcional para usar o app. Confira os downloads com SHA256SUMS.txt.
+
+Faça backup antes de atualizar. Não há sincronização automática. A abertura de notas incorporadas depende do leitor de PDF. As regressões de navegador não medem latência física da caneta; a experiência varia por dispositivo.

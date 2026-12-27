@@ -1,4 +1,4 @@
-param([string]$JavaHome)
+param([string]$JavaHome,[string]$InkDependencies)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 if (-not $JavaHome) { $JavaHome = $env:JAVA_HOME }
@@ -21,11 +21,21 @@ function Invoke-Checked([string]$Executable,[string[]]$Arguments) {
 if (Get-Command node -ErrorAction SilentlyContinue) { Invoke-Checked 'node' @('Sincronizar web.cjs') }
 New-Item -ItemType Directory -Force -Path build,build\classes,build\dex,keystore | Out-Null
 Invoke-Checked $aapt.FullName @('compile','--dir','res','-o','build\resources.zip')
-Invoke-Checked $aapt.FullName @('link','-o','build\base.apk','-I',$platform.FullName,'--manifest','AndroidManifest.xml','--min-sdk-version','26','--target-sdk-version','35','--auto-add-overlay','-A','web','build\resources.zip')
-$sources = @(Get-ChildItem 'src' -Filter *.java -Recurse | ForEach-Object { $_.FullName })
-Invoke-Checked $javac (@('--release','8','-encoding','UTF-8','-classpath',$platform.FullName,'-d','build\classes') + $sources)
-$classFiles = @(Get-ChildItem 'build\classes' -Filter *.class -Recurse | ForEach-Object { $_.FullName })
-Invoke-Checked $java (@('-cp',(Join-Path $tools 'lib\d8.jar'),'com.android.tools.r8.D8','--min-api','26','--lib',$platform.FullName,'--output','build\dex') + $classFiles)
+$inkJars=@();$inkAars=@();$resourceArgs=@();$extraPackages=@()
+if($InkDependencies){
+ $inkItems=Get-Content -LiteralPath $InkDependencies -Raw | ConvertFrom-Json
+ foreach($dep in $inkItems){$inkJars+=([string]$dep.jar);if($dep.aarDir){$inkAars+=([string]$dep.aarDir);$res=Join-Path $dep.aarDir 'res';if(Test-Path -LiteralPath $res){$resourceZip="build\ink-"+$dep.artifact+".zip";Invoke-Checked $aapt.FullName @('compile','--dir',$res,'-o',$resourceZip);$resourceArgs+=@('-R',$resourceZip)};[xml]$manifest=Get-Content (Join-Path $dep.aarDir 'AndroidManifest.xml');if($manifest.manifest.package){$extraPackages+=[string]$manifest.manifest.package}}}
+ New-Item -ItemType Directory -Force -Path build/generated | Out-Null
+}
+$linkArgs=@('link','-o','build\base.apk','-I',$platform.FullName,'--manifest','AndroidManifest.xml','--min-sdk-version','26','--target-sdk-version','35','--auto-add-overlay','-A','web','build\resources.zip')+$resourceArgs
+if($InkDependencies){$linkArgs+=@('--java','build\generated','--extra-packages',($extraPackages -join ':'))}
+Invoke-Checked $aapt.FullName $linkArgs
+$sources = @(Get-ChildItem 'src' -Filter *.java -Recurse | Where-Object {$InkDependencies -or $_.Name -ne 'NativeInkPreview.java'} | ForEach-Object { $_.FullName })
+if($InkDependencies){$sources+=@(Get-ChildItem 'build/generated' -Filter *.java -Recurse | ForEach-Object {$_.FullName})}
+$classPath=(@($platform.FullName)+$inkJars)-join ';'
+Invoke-Checked $javac (@('--release','8','-encoding','UTF-8','-classpath',$classPath,'-d','build\classes') + $sources)
+$classFiles = @(Get-ChildItem 'build\classes' -Filter *.class -Recurse | Where-Object {$InkDependencies -or $_.Name -notlike 'NativeInkPreview*'} | ForEach-Object { $_.FullName })
+Invoke-Checked $java (@('-cp',(Join-Path $tools 'lib\d8.jar'),'com.android.tools.r8.D8','--min-api','26','--lib',$platform.FullName,'--output','build\dex') + $classFiles + $inkJars)
 Copy-Item -LiteralPath 'build\base.apk' -Destination 'build\unsigned.apk' -Force
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -41,7 +51,8 @@ try {
     $output=$replacement.Open()
     try { $memory.Position=0; $memory.CopyTo($output) } finally { $output.Dispose(); $memory.Dispose() }
   }
-  foreach ($dex in Get-ChildItem 'build\dex' -Filter *.dex) { [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$dex.FullName,$dex.Name) | Out-Null } } finally { $zip.Dispose() }
+  foreach($dir in $inkAars){$jni=Join-Path $dir 'jni';if(Test-Path -LiteralPath $jni){foreach($lib in Get-ChildItem $jni -Filter *.so -Recurse){$relative=$lib.FullName.Substring($jni.Length+1).Replace('\','/');[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$lib.FullName,('lib/'+$relative)) | Out-Null}}}
+  foreach ($dex in Get-ChildItem 'build\dex'  -Filter *.dex) { [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$dex.FullName,$dex.Name) | Out-Null } } finally { $zip.Dispose() }
 Invoke-Checked (Join-Path $tools 'zipalign.exe') @('-f','-p','4','build\unsigned.apk','build\aligned.apk')
 # Signing passwords are supplied by process environment or the excluded local config.
 $signingConfig = Join-Path $PSScriptRoot 'keystore\assinatura.local.json'

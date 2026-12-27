@@ -414,7 +414,7 @@ for name in ['LICENSE', 'LICENSE-MathJax.txt','LICENSE-PDFLib.txt']:
     shutil.copy2(ROOT / name, OUT / name)
 
 runtime = ['Permuta Openboard.exe', 'Abrir Permuta.cmd', 'Criar atalho.cmd',
-           'app.js', 'index.html', 'style.css', 'geometry.js', 'update-check.js','file-gallery.js','pdf-study.js','pdf-split.js','pdf-pages.js','pdf-sources.js',
+           'library-save.js', 'app.js', 'index.html', 'style.css', 'geometry.js', 'update-check.js','file-gallery.js','pdf-study.js','pdf-split.js','pdf-pages.js','pdf-sources.js',
            'icone-permuta.ico', 'icone-permuta.png', 'LICENSE', 'LICENSE-MathJax.txt','LICENSE-PDFLib.txt']
 with zipfile.ZipFile(OUT / windows_name, 'w', zipfile.ZIP_DEFLATED) as z:
     for name in runtime:
@@ -435,7 +435,7 @@ source_files += ['Android/' + name for name in [
 for folder in ['vendor/mathjax-3.2.2', 'vendor/pdfjs','vendor/pdf-lib', 'Android/src', 'Android/res', 'Android/web', 'Linux']:
     source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc']
 source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / 'tests').glob('*.cjs')]
-source_files += ['docs/ESTUDO-PDF-E-GALERIA.md','docs/VALIDACAO-0.1.96.md','docs/VALIDACAO-0.1.98.md','docs/VALIDACAO-0.1.99.md','docs/VALIDACAO-0.1.100.md','docs/VALIDACAO-0.1.101.md','docs/VALIDACAO-0.1.102.md','docs/VALIDACAO-0.1.103.md','docs/VALIDACAO-0.1.107.md']
+source_files += ['README.md','CHANGELOG.md','docs/DOWNLOAD.md','docs/VERSOES.md','docs/DESENVOLVIMENTO.md','docs/VALIDACAO-1.0.0.md','docs/images/apresentacao.svg']
 source_files += ['assets/floresta-halftone.png', 'assets/PROMPT-fundo.txt', 'tests/linux-launcher.test.py']
 source_files = sorted(set(source_files))
 source_prefix = f'Permuta-Openboard-Codigo-Fonte-{version}/'
@@ -457,7 +457,7 @@ tests/.native/
 with zipfile.ZipFile(OUT / source_name, 'w', zipfile.ZIP_DEFLATED) as z:
     for name in source_files:
         z.write(ROOT / name, source_prefix + name)
-    z.writestr(source_prefix + 'README.md', source_readme.encode('utf-8'))
+    # README.md included from the public project presentation.
     z.writestr(source_prefix + '.gitignore', ignore)
     z.writestr(source_prefix + 'Android/README.md', source_readme.encode('utf-8'))
 

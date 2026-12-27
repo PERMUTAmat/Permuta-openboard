@@ -66,7 +66,7 @@ class Handler(BaseHTTPRequestHandler):
                 p=self.server.data/'biblioteca.json';body=p.read_bytes() if p.exists() else b'{"version":1,"books":[]}'
             return self.reply(200,body,'application/json; charset=utf-8')
         name='index.html' if name=='/' else name.lstrip('/')
-        allowed={'index.html':'text/html','style.css':'text/css','app.js':'text/javascript','geometry.js':'text/javascript','update-check.js':'text/javascript','file-gallery.js':'text/javascript','pdf-study.js':'text/javascript','pdf-split.js':'text/javascript','pdf-pages.js':'text/javascript','pdf-sources.js':'text/javascript'}
+        allowed={'index.html':'text/html','style.css':'text/css','app.js':'text/javascript','library-save.js':'text/javascript','geometry.js':'text/javascript','update-check.js':'text/javascript','file-gallery.js':'text/javascript','pdf-study.js':'text/javascript','pdf-split.js':'text/javascript','pdf-pages.js':'text/javascript','pdf-sources.js':'text/javascript'}
         if name not in allowed and not (name.startswith('pdfjs/') and '..' not in name and '\\' not in name):return self.reply(404,'Not found')
         p=(self.server.root/name).resolve()
         if not p.is_relative_to(self.server.root) or not p.is_file():return self.reply(404,'Not found')

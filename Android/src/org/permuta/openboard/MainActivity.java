@@ -36,7 +36,10 @@ public class MainActivity extends Activity {
 
     private static final String HOST="appassets.androidplatform.net";
 
+    public interface InkPresenter {boolean present(String json);void finish(String id);void cancel();default String diagnostics(){return "{}";}default void configure(String json){}}
+    private InkPresenter inkPresenter;
     private WebView web;
+    private volatile boolean libraryStartupReady=false;
     private volatile boolean penShortcutsActive=false;
     private volatile boolean lastPenButton=false;
     private volatile int penCompatibilityMode=0;
@@ -68,6 +71,10 @@ public class MainActivity extends Activity {
     private byte[] exportBytes;
 
     private final Object stateLock=new Object();
+    private final Object stateChunksLock=new Object();
+    private String stateChunksToken=null;
+    private ArrayList<String> stateChunks=null;
+    private int stateChunksLength=0,stateChunksReceived=0;
 
     private AtomicFile state;
 
@@ -158,7 +165,11 @@ public class MainActivity extends Activity {
 
         });
 
-        web=new WebView(this);if(Build.VERSION.SDK_INT>=33){web.setAutoHandwritingEnabled(false);root.setAutoHandwritingEnabled(false);}root.addView(web,new FrameLayout.LayoutParams(-1,-1));setContentView(root);
+        web=new WebView(this);if(Build.VERSION.SDK_INT>=33){web.setAutoHandwritingEnabled(false);root.setAutoHandwritingEnabled(false);}root.addView(web,new FrameLayout.LayoutParams(-1,-1));WebView.setWebContentsDebuggingEnabled(true);setContentView(root);
+        web.getViewTreeObserver().addOnPreDrawListener(()->libraryStartupReady);
+        web.postDelayed(()->{if(!libraryStartupReady){libraryStartupReady=true;web.invalidate();}},15000);
+
+        if(Build.VERSION.SDK_INT>=29)try{inkPresenter=(InkPresenter)Class.forName("org.permuta.openboard.NativeInkPreview").getConstructor(Activity.class,WebView.class,FrameLayout.class).newInstance(this,web,root);}catch(ClassNotFoundException ignored){}catch(Throwable error){android.util.Log.e("PermutaInk","Native preview disabled",error);}
 
         WebSettings settings=web.getSettings();
 
@@ -201,7 +212,7 @@ public class MainActivity extends Activity {
                 String path=uri.getPath();if(path!=null&&path.startsWith("/api/pdf/")){try{return sourceResponse(path.substring(9),request.getRequestHeaders());}catch(Exception ex){return response(404,"Not Found","text/plain",new byte[0]);}}if(path!=null&&(path.startsWith("/gallery-file/")||path.startsWith("/gallery-thumb/"))){boolean thumb=path.startsWith("/gallery-thumb/");String key=path.substring(thumb?15:14);Uri file=galleryFiles.get(key);if(file==null)return response(404,"Not Found","text/plain",new byte[0]);try{if(thumb)return response(200,"OK","image/png",galleryThumbnail(file));if("application/pdf".equals(galleryMimes.get(key)))return new WebResourceResponse("application/pdf",null,getContentResolver().openInputStream(file));try(InputStream input=getContentResolver().openInputStream(file)){if(input==null)throw new IOException();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[32768];int n;while((n=input.read(buffer))!=-1){if(out.size()+n>64*1024*1024)throw new IOException();out.write(buffer,0,n);}return response(200,"OK",galleryMimes.get(key),out.toByteArray());}}catch(Exception ex){return response(403,"Unavailable","text/plain",new byte[0]);}}
 if(path!=null&&(path.startsWith("/recent-image/")||path.startsWith("/recent-thumb/"))){boolean thumbnail=path.startsWith("/recent-thumb/");Uri image=recentImages.get(path.substring(thumbnail?"/recent-thumb/".length():"/recent-image/".length()));if(image==null)return response(404,"Not Found","text/plain",new byte[0]);try{if(thumbnail)return response(200,"OK","image/png",recentThumbnail(image));try(InputStream input=getContentResolver().openInputStream(image)){String mime=getContentResolver().getType(image);if(input==null||mime==null||!mime.startsWith("image/"))throw new IOException();return response(200,"OK",mime,readImageLimited(input));}}catch(Exception ex){return response(403,"Unavailable","text/plain",new byte[0]);}}if("/".equals(path))path="/index.html";
 
-                Map<String,String> types=new HashMap<>();types.put("index.html","text/html");types.put("app.js","text/javascript");types.put("update-check.js","text/javascript");types.put("file-gallery.js","text/javascript");types.put("pdf-study.js","text/javascript");types.put("pdf-split.js","text/javascript");types.put("pdf-pages.js","text/javascript");types.put("pdf-sources.js","text/javascript");types.put("geometry.js","text/javascript");types.put("style.css","text/css");types.put("android-storage.js","text/javascript");types.put("android-ui.js","text/javascript");types.put("android-navigation.js","text/javascript");types.put("android.css","text/css");
+                Map<String,String> types=new HashMap<>();types.put("index.html","text/html");types.put("app.js","text/javascript");types.put("library-save.js","text/javascript");types.put("update-check.js","text/javascript");types.put("file-gallery.js","text/javascript");types.put("pdf-study.js","text/javascript");types.put("pdf-split.js","text/javascript");types.put("pdf-pages.js","text/javascript");types.put("pdf-sources.js","text/javascript");types.put("geometry.js","text/javascript");types.put("style.css","text/css");types.put("android-storage.js","text/javascript");types.put("android-ui.js","text/javascript");types.put("android-navigation.js","text/javascript");types.put("android-ink.js","text/javascript");types.put("android.css","text/css");
 
                 String name=path.startsWith("/")?path.substring(1):path;
                 if(name.startsWith("pdfjs/")&&!name.contains("..")&&!name.contains("\\"))types.put(name,name.endsWith(".mjs")?"text/javascript":name.endsWith(".wasm")?"application/wasm":"application/octet-stream");
@@ -323,6 +334,9 @@ if(path!=null&&(path.startsWith("/recent-image/")||path.startsWith("/recent-thum
     private String error(String message){JSONObject value=new JSONObject();try{value.put("error",message);}catch(Exception ignored){}return value.toString();}
 
     public class StorageBridge {
+        @JavascriptInterface public boolean isLibraryReady(){return libraryStartupReady;}
+        @JavascriptInterface public void libraryReady(){runOnUiThread(()->web.postVisualStateCallback(1,new WebView.VisualStateCallback(){@Override public void onComplete(long requestId){libraryStartupReady=true;web.invalidate();}}));}
+
         @JavascriptInterface public boolean beginExportChunks(String token){if(token==null||!token.matches("[a-zA-Z0-9_-]{1,80}"))return false;try{File file=new File(getCacheDir(),"export-"+token+".tmp");try(FileOutputStream out=new FileOutputStream(file)){out.flush();}exportChunks.put(token,file);return true;}catch(Exception ex){return false;}}
         @JavascriptInterface public boolean appendExportChunks(String token,String data){try{File file=exportChunks.get(token);if(file==null)return false;byte[] bytes=Base64.decode(data,Base64.DEFAULT);if(file.length()+bytes.length>2147483647L)return false;try(FileOutputStream out=new FileOutputStream(file,true)){out.write(bytes);}return true;}catch(Exception ex){return false;}}
         @JavascriptInterface public void finishExportChunks(String token,String name,String mime){File file=exportChunks.remove(token);if(file==null)return;runOnUiThread(()->{if(exportBytes!=null||pendingExportFile!=null){file.delete();message("Conclua a exportação anterior.");return;}pendingExportFile=file;Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType(mime!=null&&mime.contains("/")?mime:"application/octet-stream");intent.putExtra(Intent.EXTRA_TITLE,name.replaceAll("[\\\\/:*?\"<>|]","_"));try{startActivityForResult(intent,102);}catch(Exception ex){pendingExportFile=null;file.delete();message("Não foi possível exportar.");}});}
@@ -356,7 +370,22 @@ if(path!=null&&(path.startsWith("/recent-image/")||path.startsWith("/recent-thum
 
         }}
 
+        @JavascriptInterface public boolean hasNativeInkPreview(){return inkPresenter!=null;}
+        @JavascriptInterface public boolean presentInk(String json){return inkPresenter!=null&&inkPresenter.present(json);}
+        @JavascriptInterface public void finishInk(String id){if(inkPresenter!=null)inkPresenter.finish(id);}
+        @JavascriptInterface public void cancelInk(){if(inkPresenter!=null)inkPresenter.cancel();}
+        @JavascriptInterface public String inkDiagnostics(){return inkPresenter==null?"{}":inkPresenter.diagnostics();}
+        @JavascriptInterface public void configureInkPreview(String json){if(inkPresenter!=null)inkPresenter.configure(json);}
         @JavascriptInterface public void writeStateAsync(String token,String json){new Thread(()->{String result=writeState(json);runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())web.evaluateJavascript("window.permutaStorageDone&&window.permutaStorageDone("+JSONObject.quote(token)+","+result+")",null);});},"Permuta-save").start();}
+
+        @JavascriptInterface public boolean beginStateChunks(String token,int length){synchronized(stateChunksLock){if(storageBlocked||token==null||length<0)return false;stateChunksToken=token;stateChunks=new ArrayList<>();stateChunksLength=length;stateChunksReceived=0;return true;}}
+        @JavascriptInterface public boolean appendStateChunks(String token,String chunk){synchronized(stateChunksLock){if(!Objects.equals(token,stateChunksToken)||stateChunks==null||chunk==null||chunk.length()>65536||chunk.length()>stateChunksLength-stateChunksReceived)return false;stateChunks.add(chunk);stateChunksReceived+=chunk.length();return true;}}
+        @JavascriptInterface public void cancelStateChunks(String token){synchronized(stateChunksLock){if(Objects.equals(token,stateChunksToken)){stateChunks=null;stateChunksToken=null;}}}
+        @JavascriptInterface public void finishStateChunks(String token){
+            final ArrayList<String> chunks;final int length;
+            synchronized(stateChunksLock){if(!Objects.equals(token,stateChunksToken)||stateChunks==null||stateChunksReceived!=stateChunksLength)throw new IllegalStateException("Salvamento incompleto");chunks=stateChunks;length=stateChunksLength;stateChunks=null;stateChunksToken=null;}
+            new Thread(()->{String result;try{StringBuilder json=new StringBuilder(length);for(String chunk:chunks)json.append(chunk);chunks.clear();result=writeState(json.toString());}catch(Exception ex){result=error("Não foi possível salvar os quadros.");}final String reply=result;runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())web.evaluateJavascript("window.permutaStorageDone&&window.permutaStorageDone("+JSONObject.quote(token)+","+reply+")",null);});},"Permuta-save").start();
+        }
 
         @JavascriptInterface public String writeState(String json){synchronized(stateLock){if(storageBlocked)return error("Salvamento bloqueado para preservar os dados existentes.");FileOutputStream out=null;try{validateState(json);if(state.getBaseFile().exists()){String last=readLibrary();AtomicFile backup=new AtomicFile(previous);FileOutputStream old=null;try{old=backup.startWrite();old.write(last.getBytes(StandardCharsets.UTF_8));backup.finishWrite(old);}catch(Exception failure){if(old!=null)backup.failWrite(old);throw failure;}}out=state.startWrite();out.write(json.getBytes(StandardCharsets.UTF_8));state.finishWrite(out);return "{\"saved\":true}";}catch(Exception ex){if(out!=null)state.failWrite(out);return error("Não foi possível salvar os quadros.");}}}
 
@@ -374,7 +403,7 @@ if(path!=null&&(path.startsWith("/recent-image/")||path.startsWith("/recent-thum
 
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==104&&galleryFolderToken!=null){String token=galleryFolderToken;galleryFolderToken=null;if(result==RESULT_OK&&data!=null&&data.getData()!=null){try{Uri tree=data.getData();getContentResolver().takePersistableUriPermission(tree,Intent.FLAG_GRANT_READ_URI_PERMISSION);String old=getPreferences(MODE_PRIVATE).getString("galleryTree","");getPreferences(MODE_PRIVATE).edit().putString("galleryTree",tree.toString()).putString("galleryMode","folder").apply();galleryFiles.clear();galleryMimes.clear();if(!old.isEmpty()&&!old.equals(tree.toString()))try{getContentResolver().releasePersistableUriPermission(Uri.parse(old),Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}loadGalleryFolder(token,0);}catch(Exception ex){JSONObject reply=new JSONObject();try{reply.put("error","Autorize uma pasta acessível pelo seletor do Android.");}catch(Exception ignored){}galleryResult(token,reply);}}else{JSONObject reply=new JSONObject();try{reply.put("cancelled",true);}catch(Exception ignored){}galleryResult(token,reply);}}if(request==101&&chooser!=null){Uri[] chosen=null;if(result==RESULT_OK&&data!=null){if(data.getClipData()!=null){android.content.ClipData clips=data.getClipData();chosen=new Uri[clips.getItemCount()];for(int i=0;i<chosen.length;i++)chosen[i]=clips.getItemAt(i).getUri();}else if(data.getData()!=null)chosen=new Uri[]{data.getData()};}chooser.onReceiveValue(chosen);chooser=null;}if(request==102&&pendingExportFile!=null){File file=pendingExportFile;pendingExportFile=null;if(result==RESULT_OK&&data!=null){Uri target=data.getData();new Thread(()->{try(InputStream input=new FileInputStream(file);OutputStream output=getContentResolver().openOutputStream(target)){if(output==null)throw new IOException();byte[] buffer=new byte[65536];int n;while((n=input.read(buffer))!=-1)output.write(buffer,0,n);message("Arquivo salvo.");}catch(Exception ex){message("Falha ao salvar o arquivo.");}finally{file.delete();}},"Permuta-export-stream").start();}else file.delete();return;}if(request==102){byte[] bytes=exportBytes;exportBytes=null;if(result==RESULT_OK&&data!=null&&bytes!=null){Uri uri=data.getData();new Thread(()->{try(OutputStream out=getContentResolver().openOutputStream(uri)){if(out==null)throw new IOException();out.write(bytes);message("Arquivo salvo.");}catch(Exception e){message("Falha ao salvar o arquivo.");}},"Permuta-export").start();}}}
 
-    @Override protected void onPause(){heldPenKeys.clear();flushPenMotion();penContactActive=false;resetTwoFingerTap();web.evaluateJavascript("window.permutaNativePenContact&&window.permutaNativePenContact(false)",null);if(lastPenButton)setPenButtonState(false);web.evaluateJavascript("if(typeof persist==='function')persist(true)",null);super.onPause();}
+    @Override protected void onPause(){if(inkPresenter!=null)inkPresenter.cancel();heldPenKeys.clear();flushPenMotion();penContactActive=false;resetTwoFingerTap();web.evaluateJavascript("window.permutaNativePenContact&&window.permutaNativePenContact(false)",null);if(lastPenButton)setPenButtonState(false);web.evaluateJavascript("if(typeof persist==='function')persist(true)",null);super.onPause();}
 
     private void handleBack(){web.evaluateJavascript("window.permutaAndroidBack?window.permutaAndroidBack():false",null);}
 

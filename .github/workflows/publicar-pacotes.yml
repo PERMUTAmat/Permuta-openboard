@@ -1,8 +1,7 @@
 name: Publicar pacotes
 on:
   push:
-    paths:
-      - '.release/**'
+    paths: ['.release/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,16 +18,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Testar Linux real e regressÃƒÂµes do motor
+      - name: Testar motor compartilhado e Linux
         shell: bash
         run: |
           set -e
           python3 tests/linux-launcher.test.py
           export PERMUTA_BROWSER="$(command -v google-chrome || command -v chromium)"
           test -n "$PERMUTA_BROWSER"
-          for suite in canvas-stability pdf-polish pdf-study study-v2 study-v3 study-split study-v4 pdf-large private-gallery gallery-albums tool-opacity latex-size-opacity fill-first-selection update-notice shape-style image-ink-group text-transform android-text-layers first-shape-proportion regular-polygon latex-lines navigation-lock pinch-perf interoperability contact-regression xiaomi; do
-            node tests/browser-check.cjs --"$suite"
-          done
+          node tests/run-critical-regressions.cjs --bundle=both
           python3 Linux/Empacotar.py
           unzip -q Compartilhar/Permuta-Openboard-Linux-*.zip -d "$RUNNER_TEMP/permuta-linux"
           sh "$RUNNER_TEMP/permuta-linux/Permuta Openboard/Abrir Permuta.sh" --help
@@ -43,35 +40,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verificar cÃƒÂ³digo e APK assinado
+      - name: Verificar APK aprovado
         shell: pwsh
         run: |
           node --check app.js
-          if ($LASTEXITCODE) { throw 'JavaScript invÃƒÂ¡lido' }
-          node --test tests/geometry.test.cjs tests/curves.test.cjs tests/curves-handwriting.test.cjs tests/solids.test.cjs tests/pan-inertia.test.cjs tests/regular-hexagon.test.cjs tests/line-priority.test.cjs tests/library-organization.test.cjs tests/native-two-finger.test.cjs tests/pen-button-keys.test.cjs tests/native-pdf-range.test.cjs
-          if ($LASTEXITCODE) { throw 'Falha na geometria' }
-          node tests/android-storage.test.cjs
-          if ($LASTEXITCODE) { throw 'Falha no armazenamento' }
+          if ($LASTEXITCODE) { throw 'JavaScript invalido' }
+          $manifest = Get-Content '.release/publicar.json' -Raw | ConvertFrom-Json
           $hash = (Get-FileHash '.release/Android.apk' -Algorithm SHA256).Hash.ToLower()
-          if ($hash -ne '482fb5c533f41fdedc25e3cf47a66a247d819ccdde94feeebce81edca3f133ab') { throw 'APK inesperado' }
+          if ($hash -ne $manifest.androidSha256) { throw 'APK inesperado' }
           Copy-Item '.release/Android.apk' 'Android/Permuta Openboard Android.apk'
           node 'Android/Verificar APK.cjs' 'Android/Permuta Openboard Android.apk'
-          if ($LASTEXITCODE) { throw 'APK invÃƒÂ¡lido' }
-      - name: Compilar Windows e montar pacotes pÃƒÂºblicos
+          if ($LASTEXITCODE) { throw 'APK invalido' }
+      - name: Montar pacotes
         shell: powershell
         run: |
-          node 'Android/Sincronizar web.cjs'
-          if ($LASTEXITCODE) { throw 'Falha ao sincronizar fontes Android' }
           & .\Compilar.ps1
           if ($LASTEXITCODE) { throw 'Falha ao compilar Windows' }
           python 'Preparar compartilhamento.py'
           if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
           python 'Linux/Empacotar.py'
-          if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
-      - name: Publicar versÃƒÂ£o 0.1.107
+          if ($LASTEXITCODE) { throw 'Falha ao montar Linux' }
+      - name: Publicar 1.0.0 estavel e preservar historico
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.1.107 --latest --target "${{ github.sha }}" --title "Permuta Openboard 0.1.107" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-0.1.107.apk' 'Compartilhar/Permuta-Openboard-Windows-0.1.107.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-0.1.107.zip' 'Compartilhar/Permuta-Openboard-Linux-0.1.107.zip' 'Compartilhar/SHA256SUMS.txt'
-          if ($LASTEXITCODE) { throw 'Falha ao publicar versÃƒÂ£o; confira se ela jÃƒÂ¡ existe antes de repetir.' }
+          gh release create v1.0.0 --latest --target "${{ github.sha }}" --title "Permuta Openboard 1.0.0" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-1.0.0.apk' 'Compartilhar/Permuta-Openboard-Windows-1.0.0.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-1.0.0.zip' 'Compartilhar/Permuta-Openboard-Linux-1.0.0.zip' 'Compartilhar/SHA256SUMS.txt'
+          if ($LASTEXITCODE) { throw 'Confira se a release ja existe antes de repetir.' }

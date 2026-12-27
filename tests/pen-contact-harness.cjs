@@ -1,0 +1,10 @@
+(async()=>{try{
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));await wait(200);
+ const b=defaultBook('Contato da caneta','#ffffff');library.books.push(b);openBook(b);over.setPointerCapture=()=>{};autoShape=false;recognizeCurves=false;book.view={x:0,y:0,z:1};setTool('pen');const results=[];
+ const alpha=o=>{const c=document.createElement('canvas');c.width=c.height=40;const g=c.getContext('2d');g.translate(20-o.points[0].x,20-o.points[0].y);drawObjectBase(g,o);const p=g.getImageData(0,0,40,40).data;let sum=0;for(let i=3;i<p.length;i+=4)sum+=p[i];return sum};
+ for(const distance of [0,.1,.5,1,3])for(const style of ['ballpoint','fineliner','softPaint','fountain','calligraphy','brush','pencil']){
+  pen=style;size=penSize=3;opacity=1;color='#20252b';selected.clear();let step=0;const r=over.getBoundingClientRect(),e=(pressure,t)=>({pointerId:700,pointerType:'pen',button:0,buttons:1,pressure,clientX:r.left+300+distance*step/8,clientY:r.top+300,timeStamp:t,preventDefault(){}});
+  down(e(.2,10));const initial=alpha(active);for(let i=0;i<8;i++){step=i+1;move(e([.25,.4,.6,.8,.6,.4,.15,.02][i],20+i))}const live=alpha(active),n=active.points.length;up({...e(0,30),buttons:0,type:'pointerup'});const final=alpha(currentLayer().objects.at(-1));results.push({distance,style,initial,live,final,points:n});
+ }
+ const r=over.getBoundingClientRect(),sample={pointerId:701,pointerType:'pen',button:0,buttons:1,pressure:.8,clientX:r.left+500,clientY:r.top+300,timeStamp:90,preventDefault(){}};pen='softPaint';down({...sample,pressure:.1,timeStamp:80});move(sample);const count=active.points.length;for(let i=0;i<10;i++)move(sample);if(active.points.length!==count)throw Error('Duplicate raw/coalesced input changes the stroke');up({...sample,type:'pointerup',buttons:0});const failures=results.filter(x=>x.live<100||x.final<100);await fetch('/test-result',{method:'POST',body:(failures.length?'FAIL disappearing stationary pen contact ':'PASS visible stationary pen contact ')+JSON.stringify({cases:results.length,failures,results:failures.length?results:undefined,duplicatesPreserved:true})});
+}catch(e){await fetch('/test-result',{method:'POST',body:'FAIL '+e.stack})}})();

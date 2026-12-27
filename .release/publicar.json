@@ -1,1 +1,5 @@
-{"version":"0.1.107","reason":"Corrigir fundos Android, texto, arraste de imagens e acompanhamento de páginas"}
+{
+  "version": "1.0.0",
+  "channel": "stable",
+  "androidSha256": "ca254a3eb044d5428fd571429d2ac6a8c68748c760c22c56024022a96df6e002"
+}

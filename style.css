@@ -216,3 +216,26 @@ input[type=range]::-webkit-slider-thumb{transition:none}
 
 /* A visible, usable tool rail in side notes and scratchpads. */
 #studyNoteWindow #tools{scrollbar-width:auto;scrollbar-color:#397969 #e0e9e3;padding-bottom:6px}#studyNoteWindow #tools::-webkit-scrollbar{height:9px}#studyNoteWindow #tools::-webkit-scrollbar-track{background:#e0e9e3;border-radius:8px}#studyNoteWindow #tools::-webkit-scrollbar-thumb{background:#397969;border:1px solid #e0e9e3;border-radius:8px;min-width:44px}#studyNoteWindow #tools::-webkit-scrollbar-thumb:hover{background:#245e4f}
+
+/* Shared auxiliary geometry avoids layout reads while the PDF moves. */
+#studyScratchArrow,#studyNotesButton{width:124px;height:46px}
+
+/* Geometry uses explicit groups so bounded note panels never create hidden extra columns. */
+.properties[data-context=shape]{column-count:1;container-type:inline-size}
+.geometry-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.geometry-section{min-width:0}.geometry-section .panel-label{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#829087;letter-spacing:1px;margin:12px 0 8px}.geometry-section input[type=range]{display:block;width:100%}.geometry-section>.geometry-picker{margin-top:10px}.geometry-section .swatches{flex-wrap:wrap}
+@container(max-width:480px){.geometry-layout{grid-template-columns:minmax(0,1fr);gap:12px}}
+
+/* Formas: mantém a espessura legível e o contorno compacto; RGB/hex seguem no DOM para os handlers. */
+.properties[data-context=shape] .geometry-control{min-width:0;overflow:visible}
+.properties[data-context=shape] .geometry-control>label[for=size]{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.properties[data-context=shape] .shape-stroke-color{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:10px 0 14px}
+.properties[data-context=shape] .shape-stroke-color>label{font-size:11px;color:#66766a}
+.properties[data-context=shape] .shape-stroke-swatch{width:44px;height:30px;min-height:30px;padding:0;border:1px solid #aebdb2;border-radius:5px;background:var(--stroke-color);box-shadow:inset 0 0 0 3px #ffffff55}
+.properties[data-context=shape] .shape-stroke-swatch:hover{outline:2px solid #8eb4a2;outline-offset:2px}
+.properties[data-context=shape] .shape-color-inputs{display:none!important}
+.properties[data-context=shape] .fill-color-label{align-items:center;gap:10px;margin-bottom:5px}
+.properties[data-context=shape] .fill-color-label input[type=color]{width:32px;height:26px;padding:0;border:0;background:none;cursor:pointer}
+.properties[data-context=shape] .fill-controls .fill-swatches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:8px 0 16px;padding:3px 0}
+/* Keep the thickness name visible under the legacy compact-layout media rule. */
+.properties[data-context=shape] label[for=size]:has(+ #size){font-size:11px;display:flex;gap:10px;white-space:normal;line-height:1.35}
