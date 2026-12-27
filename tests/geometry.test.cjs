@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),G=require('../geometry.js');
+const test=require('node:test'),assert=require('node:assert/strict'),G=require('../geometry-core.js');
 const sample=(vertices,n=20)=>vertices.flatMap((a,i)=>{let b=vertices[(i+1)%vertices.length];return Array.from({length:n},(_,j)=>({x:a.x+(b.x-a.x)*j/n,y:a.y+(b.y-a.y)*j/n,p:.5}))}).concat([vertices[0]]);
 test('recognizes line and rejects handwriting wiggles',()=>{assert.equal(G.recognize(Array.from({length:50},(_,i)=>({x:i*4,y:20+Math.sin(i)*.4}))).kind,'line');assert.equal(G.recognize(Array.from({length:70},(_,i)=>({x:i*3,y:20+Math.sin(i*.4)*25}))),null)});
 test('recognizes triangle, trapezoid and general polygons',()=>{for(let kind of ['triangle','trapezoid','rectangle','pentagon','hexagon']){const s=G.shape(kind,{x:0,y:0},{x:240,y:170});const got=G.recognize(sample(s.points));assert.equal(got?.kind,'polygon',kind);assert.equal(got.points.length,s.points.length,kind)}});
