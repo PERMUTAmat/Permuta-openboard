@@ -1,20 +1,18 @@
-# Permuta Openboard 1.0.0
+# Permuta Openboard 1.1.0 — Reels/Shorts e fundos nítidos
 
-Escreva, desenhe e estude PDFs com notas e rascunhos lado a lado — gratuitamente, sem assinatura.
+- **Reels/Shorts:** quadro vertical 1080 × 1920 em 100%, com continuação infinita para baixo e enquadramento lateral preso.
+- **Zoom mínimo de 100% no Reels.** No Windows, a roda dá zoom e Shift + roda rola o quadro.
+- **Referência da caneta no Windows:** pontinho ou cruz acompanha a troca entre mouse e mesa digitalizadora, com contraste no fundo.
+- **Criação mais previsível:** novos quadros começam brancos, lisos e infinitos; Reels/Shorts fica no fim da lista.
+- **Fundos geométricos mais nítidos:** pontos, linhas, quadriculado, milimetrado, isométrico, pautado musical e hexagonal mantêm a definição ao ampliar, inclusive durante a pinça no Android.
 
-## O que mudou
-
-- Sistema de estudo de PDF com anotações, notas pesquisáveis e rascunhos; exportação com notas clicáveis em leitores compatíveis.
-- Melhorias de escrita contínua com caneta no Android e do movimento de formas, imagens e páginas.
-- Laser com brilho e rabiscos que permanecem juntos, com duração e cores personalizáveis.
-- Fundos, incluindo hexagonal, acompanham a proporção do zoom. Controles de geometria mais completos e organizados.
-- Apresentação do GitHub renovada, changelog e indicação clara de versões estáveis e beta.
+Quadros e documentos existentes são preservados. Versão aprovada pelo mantenedor após conferência.
 
 ## Downloads
 
-- **Windows:** extraia o ZIP e abra Permuta Openboard.exe. Preserve a pasta dados ao atualizar.
-- **Android:** instale o APK por cima da versão anterior, sem desinstalar.
+- **Windows:** extraia o ZIP inteiro e abra Permuta Openboard.exe. Preserve a pasta dados ao atualizar.
+- **Android:** instale o APK oficial por cima da versão anterior, sem desinstalar nem limpar dados.
 - **Linux:** extraia o ZIP e execute `sh "Abrir Permuta.sh"`; Python 3.9+ e navegador atualizado.
-- **Código-fonte:** opcional para usar o app. Confira os downloads com SHA256SUMS.txt.
+- **Código-fonte:** opcional para usar o app. Confira os arquivos com SHA256SUMS.txt.
 
-Faça backup antes de atualizar. Não há sincronização automática. A abertura de notas incorporadas depende do leitor de PDF. As regressões de navegador não medem latência física da caneta; a experiência varia por dispositivo.
+Faça backup antes de atualizar. Não há sincronização automática. Para gravar no OBS, capture somente a área vertical do quadro e ajuste à tela 1080 × 1920. Fotos de fundo mantêm o limite de resolução da imagem original; a melhoria de nitidez se aplica aos padrões geométricos.

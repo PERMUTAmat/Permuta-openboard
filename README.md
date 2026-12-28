@@ -8,6 +8,8 @@
 
 ## Escreva do seu jeito
 
+- **Reels/Shorts:** enquadramento 1080 × 1920 em 100%, com rolagem contínua para baixo e zoom mínimo de 100%. No Windows, use a roda para zoom e Shift + roda para rolagem.
+
 - **Caneta e desenho:** diferentes pontas, pressão em dispositivos compatíveis, marca-texto, borracha, laço e laser temporário com cores e tempo ajustáveis.
 - **Matemática e geometria:** formas editáveis, sólidos, reconhecimento de formas ao segurar a caneta, polígonos regulares, ângulos e texto com LaTeX offline.
 - **Estudo de PDFs:** escreva e grife nas páginas; mantenha notas e rascunhos ao lado do material. Pesquise notas, navegue por miniaturas e marque páginas favoritas.
@@ -22,9 +24,9 @@ Na [última release estável](https://github.com/PERMUTAmat/Permuta-openboard/re
 
 | Plataforma | Download | Como abrir |
 | --- | --- | --- |
-| Windows 10/11 | `Permuta-Openboard-Windows-1.0.0.zip` | Extraia tudo e abra `Permuta Openboard.exe`. Requer Microsoft Edge e .NET Framework 4.x. |
-| Android 8+ | `Permuta-Openboard-Android-1.0.0.apk` | Abra o APK no aparelho e autorize a instalação pela origem utilizada, se solicitado. |
-| Linux | `Permuta-Openboard-Linux-1.0.0.zip` | Extraia e execute `sh "Abrir Permuta.sh"`. Requer Python 3.9+ e navegador atualizado. |
+| Windows 10/11 | `Permuta-Openboard-Windows-1.1.0.zip` | Extraia tudo e abra `Permuta Openboard.exe`. Requer Microsoft Edge e .NET Framework 4.x. |
+| Android 8+ | `Permuta-Openboard-Android-1.1.0.apk` | Abra o APK no aparelho e autorize a instalação pela origem utilizada, se solicitado. |
+| Linux | `Permuta-Openboard-Linux-1.1.0.zip` | Extraia e execute `sh "Abrir Permuta.sh"`. Requer Python 3.9+ e navegador atualizado. |
 
 O ZIP de código-fonte é opcional; você não precisa dele para usar o app. `SHA256SUMS.txt` permite conferir a integridade dos downloads.
 
@@ -32,7 +34,7 @@ O ZIP de código-fonte é opcional; você não precisa dele para usar o app. `SH
 
 ## Versões e novidades
 
-**1.0.0** consolida o sistema de estudo de PDF, notas e rascunhos, com melhorias de escrita, movimentação e personalização. Veja o [changelog](CHANGELOG.md).
+**1.1.0** acrescenta Reels/Shorts, referência para a caneta no Windows e fundos geométricos nítidos ao ampliar. Veja o [changelog](CHANGELOG.md).
 
 - **Estável:** release marcada como **Latest**; recomendada para uso regular.
 - **Beta:** quando disponível, será marcada como **Pre-release**, com nome `X.Y.Z-beta.N`. É uma versão de teste e não substitui a estável automaticamente.

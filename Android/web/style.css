@@ -239,3 +239,6 @@ input[type=range]::-webkit-slider-thumb{transition:none}
 .properties[data-context=shape] .fill-controls .fill-swatches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:8px 0 16px;padding:3px 0}
 /* Keep the thickness name visible under the legacy compact-layout media rule. */
 .properties[data-context=shape] label[for=size]:has(+ #size){font-size:11px;display:flex;gap:10px;white-space:normal;line-height:1.35}
+
+/* The Reels recording area has a fixed 9:16 viewport; ordinary stages are unchanged. */
+#editor.reels-frame{background:#d5dad7}

@@ -20,6 +20,11 @@ const fullCases = [
   ['critical-integration', '--critical-integration'],
   ['canvas-stability','--canvas-stability'],
   ['geometry-grid','--geometry-grid'],
+  ['paper-sharpness','--paper-sharpness'],
+  ['desktop-pen-cursor','--desktop-pen-cursor'],
+  ['new-board-defaults','--new-board-defaults'],
+  ['reels','--reels'],
+  ['reels-compact','--reels','--tablet'],
 ];
 const quickNames = new Set(['pen-contact', 'cursor-laser', 'shape-menu', 'shape-menu-compact', 'shape-centers']);
 

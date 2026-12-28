@@ -435,7 +435,7 @@ source_files += ['Android/' + name for name in [
 for folder in ['vendor/mathjax-3.2.2', 'vendor/pdfjs','vendor/pdf-lib', 'Android/src', 'Android/res', 'Android/web', 'Linux']:
     source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc']
 source_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / 'tests').glob('*.cjs')]
-source_files += ['README.md','CHANGELOG.md','docs/DOWNLOAD.md','docs/VERSOES.md','docs/DESENVOLVIMENTO.md','docs/VALIDACAO-1.0.0.md','docs/images/apresentacao.svg']
+source_files += ['README.md','CHANGELOG.md','docs/DOWNLOAD.md','docs/VERSOES.md','docs/DESENVOLVIMENTO.md','docs/VALIDACAO-1.0.0.md','docs/VALIDACAO-1.1.0.md','docs/NOTAS-1.1.0.md','docs/images/apresentacao.svg']
 source_files += ['assets/floresta-halftone.png', 'assets/PROMPT-fundo.txt', 'tests/linux-launcher.test.py']
 source_files = sorted(set(source_files))
 source_prefix = f'Permuta-Openboard-Codigo-Fonte-{version}/'
