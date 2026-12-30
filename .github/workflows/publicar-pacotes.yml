@@ -80,15 +80,28 @@ jobs:
           foreach ($name in $sums.Keys) {
             if ((Get-FileHash (Join-Path $backup $name)).Hash.ToLower() -ne $sums[$name]) { throw "Backup incorreto: $name" }
           }
-          $source = @(Get-ChildItem -Path . -Recurse -File -Filter '*1.2.2.zip' | Where-Object { $_.Name -match 'Fonte|Source' })
-          if ($source.Count -ne 1) {
-            Get-ChildItem -Path . -Recurse -File -Filter '*.zip' | Select-Object FullName
-            throw 'Confira o arquivo de fontes'
-          }
           $outputDir = Join-Path $env:RUNNER_TEMP 'downloads-122'
-          New-Item -Type Directory -Path $outputDir | Out-Null
+          New-Item -ItemType Directory -Path $outputDir | Out-Null
           Copy-Item '.release/Android.apk' (Join-Path $outputDir $names[0])
-          Copy-Item $source[0].FullName (Join-Path $outputDir $names[1])
+          @'
+          import pathlib, sys, zipfile
+          source = pathlib.Path(sys.argv[1])
+          dest = pathlib.Path(sys.argv[2])
+          activity = 'Android/src/org/permuta/openboard/MainActivity.java'
+          patched = pathlib.Path(activity).read_bytes()
+          assert b'redmi_23129ra5fl_android13' in patched
+          with zipfile.ZipFile(source) as old:
+              matches = [n for n in old.namelist() if n.endswith('/'+activity) or n==activity]
+              assert len(matches)==1, matches
+              with zipfile.ZipFile(dest, 'w') as new:
+                  for info in old.infolist():
+                      data = patched if info.filename==matches[0] else old.read(info)
+                      new.writestr(info.filename, data, compress_type=info.compress_type)
+          with zipfile.ZipFile(dest) as new, zipfile.ZipFile(source) as old:
+              assert new.namelist()==old.namelist()
+              assert [n for n in new.namelist() if old.read(n)!=new.read(n)]==matches
+          '@ | python - (Join-Path $backup $names[1]) (Join-Path $outputDir $names[1])
+          if ($LASTEXITCODE) { throw 'Confira os fontes Android' }
           $sums.Remove('SHA256SUMS.txt')
           foreach ($name in $names[0..1]) {
             $sums[$name] = (Get-FileHash "$outputDir/$name").Hash.ToLower()
