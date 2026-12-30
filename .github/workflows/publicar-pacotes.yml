@@ -60,70 +60,10 @@ jobs:
           if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
           python 'Linux/Empacotar.py'
           if ($LASTEXITCODE) { throw 'Falha ao montar Linux' }
-      - name: Atualizar os downloads existentes da 1.2.2
+      - name: Publicar 1.2.2 estavel e preservar historico
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $ErrorActionPreference = 'Stop'
-          $manifest = Get-Content '.release/publicar.json' -Raw | ConvertFrom-Json
-          $release = gh api 'repos/{owner}/{repo}/releases/latest' | ConvertFrom-Json
-          if ($release.id -ne 504131611 -or $release.tag_name -ne 'v1.2.2') { throw 'Release mudou' }
-          $sums = [ordered]@{}
-          foreach ($asset in $release.assets) {
-            $sums[$asset.name] = $asset.digest.Substring(7)
-          }
-          if ($sums['Permuta-Openboard-Android-1.2.2.apk'] -ne 'e05f7d3653dcde3e48ef80fb9303a4e8904ae6fd1f9d0fb0a2bd716a9bce1c96') { throw 'APK anterior inesperado' }
-          $names = @('Permuta-Openboard-Android-1.2.2.apk','Permuta-Openboard-Codigo-Fonte-1.2.2.zip','SHA256SUMS.txt')
-          $backup = Join-Path $env:RUNNER_TEMP 'original-122'
-          gh release download v1.2.2 --dir $backup
-          if ($LASTEXITCODE) { throw 'Falha no backup' }
-          foreach ($name in $sums.Keys) {
-            if ((Get-FileHash (Join-Path $backup $name)).Hash.ToLower() -ne $sums[$name]) { throw "Backup incorreto: $name" }
-          }
-          $outputDir = Join-Path $env:RUNNER_TEMP 'downloads-122'
-          New-Item -ItemType Directory -Path $outputDir | Out-Null
-          Copy-Item '.release/Android.apk' (Join-Path $outputDir $names[0])
-          @'
-          import pathlib, sys, zipfile
-          source = pathlib.Path(sys.argv[1])
-          dest = pathlib.Path(sys.argv[2])
-          activity = 'Android/src/org/permuta/openboard/MainActivity.java'
-          patched = pathlib.Path(activity).read_bytes()
-          assert b'redmi_23129ra5fl_android13' in patched
-          with zipfile.ZipFile(source) as old:
-              matches = [n for n in old.namelist() if n.endswith('/'+activity) or n==activity]
-              assert len(matches)==1, matches
-              with zipfile.ZipFile(dest, 'w') as new:
-                  for info in old.infolist():
-                      data = patched if info.filename==matches[0] else old.read(info)
-                      new.writestr(info.filename, data, compress_type=info.compress_type)
-          with zipfile.ZipFile(dest) as new, zipfile.ZipFile(source) as old:
-              assert new.namelist()==old.namelist()
-              assert [n for n in new.namelist() if old.read(n)!=new.read(n)]==matches
-          '@ | python - (Join-Path $backup $names[1]) (Join-Path $outputDir $names[1])
-          if ($LASTEXITCODE) { throw 'Confira os fontes Android' }
-          $sums.Remove('SHA256SUMS.txt')
-          foreach ($name in $names[0..1]) {
-            $sums[$name] = (Get-FileHash "$outputDir/$name").Hash.ToLower()
-          }
-          if ($sums[$names[0]] -ne $manifest.androidSha256) { throw 'APK divergente' }
-          $lines = foreach ($name in $sums.Keys) { "$($sums[$name])  $name" }
-          Set-Content -Path "$outputDir/SHA256SUMS.txt" -Value $lines -Encoding ascii
-          $done = @()
-          try {
-            foreach ($name in $names) {
-              $done += $name
-              gh release upload v1.2.2 "$outputDir/$name" --clobber
-              if ($LASTEXITCODE) { throw "Falha no envio: $name" }
-              $assets = (gh api 'repos/{owner}/{repo}/releases/504131611' | ConvertFrom-Json).assets
-              $digest = ($assets | Where-Object name -eq $name).digest
-              if ($digest -ne "sha256:$((Get-FileHash "$outputDir/$name").Hash.ToLower())") { throw "Hash incorreto: $name" }
-            }
-          } catch {
-            foreach ($name in $done) {
-              gh release upload v1.2.2 (Join-Path $backup $name) --clobber
-              if ($LASTEXITCODE) { Write-Warning "Falha ao restaurar $name" }
-            }
-            throw
-          }
+          gh release create v1.2.2 --latest --target "${{ github.sha }}" --title "Permuta Openboard 1.2.2" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-1.2.2.apk' 'Compartilhar/Permuta-Openboard-Windows-1.2.2.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-1.2.2.zip' 'Compartilhar/Permuta-Openboard-Linux-1.2.2.zip' 'Compartilhar/SHA256SUMS.txt'
+          if ($LASTEXITCODE) { throw 'Confira se a release ja existe antes de repetir.' }
