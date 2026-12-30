@@ -6,5 +6,32 @@
  for(const target of [30,45,60,90])for(const delta of [-3,3]){const t=(target+delta)*Math.PI/180,ps=[{x:200,y:0},{x:0,y:0},{x:200*Math.cos(t),y:200*Math.sin(t)}],o={type:'shape',shape:{closed:true,kind:'polygon',points:ps},color:'#000'};angleSnaps=true;deformVertex(o,1,{x:0,y:0},false);check(!o.shape.angleLocks?.[1]&&o.shape.angleLockHints?.[1]&&Math.abs(G.interiorAngle(o.shape.points,1)-target)<.003,'+-3 open-snap boundary failed '+target+' '+delta)}
  const escaping={id:uid(),type:'shape',shape:{...G.triangleFromAngles(60,90,30,400),angleLocks:{0:60}},size:2,color:'#20252b',preserveAspect:false};currentLayer().objects=[escaping];selected=new Set([escaping.id]);const sourcePoint={...escaping.shape.points[1]};gesture={kind:'vertex',id:78,object:escaping,index:1};for(let dx=2;dx<=100;dx+=2){editVertex(escaping,1,{x:sourcePoint.x+dx,y:sourcePoint.y},{},gesture);check(Math.abs(G.interiorAngle(escaping.shape.points,0)-60)<.003,'escape changed closed 60');if(dx===2)check(Math.abs(G.interiorAngle(escaping.shape.points,1)-90)<.003,'near 90 did not snap')}check(Math.abs(G.interiorAngle(escaping.shape.points,1)-90)>5,'open 90 trapped by repeated snapping');check(!escaping.shape.angleLocks[1]&&!escaping.shape.angleLocks[2],'escape created a lock');gesture=null;currentLayer().objects=[live];selected=new Set([live.id]);
  const apex={points:[{x:240,y:160},{x:430,y:360},{x:50,y:360}],closed:true,kind:'polygon'},obstacle={left:10,top:70,right:490,bottom:145},place=angleLockPosition(apex,0,{x:0,y:0,z:1},0,0,500,500,[obstacle]);check(!place.hidden,'lock disappeared near menu');check(place.x+10<=obstacle.left||place.x-10>=obstacle.right||place.y+10<=obstacle.top||place.y-10>=obstacle.bottom,'lock hidden behind menu');check(!G.inside(place,apex.points),'menu avoidance covers form');
- const current=currentLayer().objects[0];selected=new Set([current.id]);setTool('pen');selected.clear();selectionUI();renderOverlay();check(document.querySelector('.angle-lock-buttons').hidden,'lock UI leaked to writing');await fetch('/test-result',{method:'POST',body:'PASS persistent vertex locks: 30 preserved while dragging neighbors, snaps stay open on release, manual-only locking, construct 30-60-90, unlock/relock outside shape/label/selection menu, exact +-3 boundaries, escape open 90 with locked 60, remaining constraint, serialization, undo/redo and no ink UI leak'});
+ const current=currentLayer().objects[0];selected=new Set([current.id]);setTool('pen');selected.clear();selectionUI();renderOverlay();check(document.querySelector('.angle-lock-buttons').hidden,'lock UI leaked to writing');setTool('select'); const triangle={id:uid(),type:'shape',shape:{kind:'triangle',closed:true,points:[{x:275,y:200},{x:428,y:10},{x:665,y:285}]},color:'#f1b43f',size:3,fillEnabled:true,fillColor:'#399469',fillOpacity:.33,opacity:1};
+ currentLayer().objects=[triangle];selected=new Set([triangle.id]);reindex();book.view={x:0,y:60,z:1};
+ const labels=[],fillText=ox.fillText;
+ ox.fillText=function(label,x,y){if(String(label).endsWith('°'))labels.push([label,x,y,this.fillStyle]);return fillText.call(this,label,x,y)};
+ try{
+  for(const [fill,opacity,ink] of [['#399469',.33,'#000000'],['#101010',1,'#ffffff'],['#ffffff',1,'#000000']]){
+   triangle.fillColor=fill;triangle.fillOpacity=opacity;render();labels.length=0;renderOverlay();
+   check(labels.length===3&&labels.every(([label])=>label.endsWith('°')),'missing triangle labels '+JSON.stringify({labels,showAngles}));
+   for(const [label,x,y,color] of labels){
+    check(color===ink,'wrong contrast '+label+' '+color);
+    const pixels=ox.getImageData(Math.round(x*DPR)-14,Math.round((60+y)*DPR)-7,28,14).data;
+    check(pixels.some((v,i)=>i%4===3&&v>245&&pixels[i-3]===(ink==='#000000'?0:255)),'invisible '+label);
+   }
+  }
+  triangle.fillColor='#101010';
+  gesture={kind:'move',id:123,last:{x:300,y:200}};
+  labels.length=0;renderOverlay();
+  check(labels.length===3&&labels.every(row=>row[3]==='#ffffff'),'angles disappeared on pointerdown/move');
+  gesture=null;
+  applyPreferences({showAngles:false});
+  labels.length=0;renderOverlay();
+  check(labels.length===3,'old hidden-angle setting still suppresses labels');
+  document.querySelector('#angles').click();applyPreferences(JSON.parse(JSON.stringify(getPreferences())));
+  labels.length=0;renderOverlay();check(!labels.length,'explicit disable ignored');
+  document.querySelector('#angles').click();applyPreferences(JSON.parse(JSON.stringify(getPreferences())));
+  labels.length=0;renderOverlay();check(labels.length===3,'re-enable failed');
+ }finally{ox.fillText=fillText}
+await fetch('/test-result',{method:'POST',body:'PASS visible contrasting angle pixels on selection and move, preference roundtrip, persistent vertex locks: 30 preserved while dragging neighbors, snaps stay open on release, manual-only locking, construct 30-60-90, unlock/relock outside shape/label/selection menu, exact +-3 boundaries, escape open 90 with locked 60, remaining constraint, serialization, undo/redo and no ink UI leak'});
 }catch(e){await fetch('/test-result',{method:'POST',body:'FAIL '+e.stack})}})();
