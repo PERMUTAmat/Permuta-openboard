@@ -66,6 +66,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content '.release/publicar.json' -Raw | ConvertFrom-Json
           $release = gh api 'repos/{owner}/{repo}/releases/latest' | ConvertFrom-Json
           if ($release.id -ne 504131611 -or $release.tag_name -ne 'v1.2.2') { throw 'Release mudou' }
           $sums = [ordered]@{}
