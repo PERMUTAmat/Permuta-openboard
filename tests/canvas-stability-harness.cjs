@@ -1,5 +1,5 @@
 (async()=>{try{
-const check=(v,m)=>{if(!v)throw Error(m)},wait=ms=>new Promise(r=>setTimeout(r,ms)),frame=()=>new Promise(requestAnimationFrame);await wait(250);autoShape=false;panInertia=false;viewLocked=false;
+const check=(v,m)=>{if(!v)throw Error(m)},wait=ms=>new Promise(r=>setTimeout(r,ms)),frame=()=>new Promise(requestAnimationFrame);await wait(250);if(window.PermutaAndroid&&typeof window.permutaInvalidateNavigation!=='function'){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='android-navigation.js';script.onload=resolve;script.onerror=()=>reject(Error('Android navigation module failed to load'));document.head.append(script)})}autoShape=false;panInertia=false;viewLocked=false;
 const event=(x,y,type='mouse')=>{const r=over.getBoundingClientRect();return{pointerId:771,pointerType:type,button:0,buttons:1,pressure:.6,clientX:r.left+x,clientY:r.top+y,preventDefault(){}}};
 const b=defaultBook('Fundo estável','#00ff00');b.grid='dots';library.books.push(b);openBook(b);over.setPointerCapture=()=>{};const android=!!window.PermutaAndroid;
 check(!ctx.getContextAttributes().desynchronized,'main canvas must present through synchronized compositor');check(!ox.getContextAttributes().desynchronized,'overlay canvas must present through synchronized compositor');

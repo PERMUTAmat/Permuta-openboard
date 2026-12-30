@@ -1,5 +1,5 @@
 (async()=>{try{
- const check=(v,m)=>{if(!v)throw Error(m)},frame=()=>new Promise(requestAnimationFrame),wait=ms=>new Promise(r=>setTimeout(r,ms));await wait(200);
+ const check=(v,m)=>{if(!v)throw Error(m)},frame=()=>new Promise(requestAnimationFrame),wait=ms=>new Promise(r=>setTimeout(r,ms));await wait(200);if(window.PermutaAndroid&&typeof window.permutaInvalidateNavigation!=='function'){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='android-navigation.js';script.onload=resolve;script.onerror=()=>reject(Error('Android navigation module failed to load'));document.head.append(script)})}
  const grids=['dots','hexagonal','isometric','music','ruled','engineering','squares'],report=[];
  for(const bg of ['#ffffff','#171b20'])for(const grid of grids)for(const dpr of [1,2,2.5])for(const z of [2,8,32]){
   const a=document.createElement('canvas'),b=document.createElement('canvas');a.width=b.width=Math.ceil(320*dpr);a.height=b.height=Math.ceil(220*dpr);const ca=a.getContext('2d'),cb=b.getContext('2d'),v={x:17.25,y:-23.5,z},paper={bg,grid,gridSpacing:32};
