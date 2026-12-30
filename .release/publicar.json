@@ -1,6 +1,6 @@
 {
   "version": "1.2.2",
   "channel": "stable",
-  "androidSha256": "e05f7d3653dcde3e48ef80fb9303a4e8904ae6fd1f9d0fb0a2bd716a9bce1c96",
+  "androidSha256": "f451ccf82e2d7284a5633ada7c0eb6d01e5f210bd80d1b14d60c1b58d8168996",
   "regressionSuite": "38/38 Windows+Android"
 }

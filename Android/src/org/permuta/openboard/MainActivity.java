@@ -43,7 +43,18 @@ public class MainActivity extends Activity {
     private boolean nativeInkAttemptStarted;
     private volatile String nativeInkFallbackReason="";
     private SharedPreferences nativeInkStartupPrefs(){return getSharedPreferences("native-ink-startup",MODE_PRIVATE);}
+    // Redmi Note 13 4G: skip the native overlay before it can cover the WebView.
+    private static boolean needsWebInk(String model, int sdk) {
+        return sdk == 33 && "23129RA5FL".equalsIgnoreCase(model);
+    }
+
     private void initializeNativeInk(FrameLayout root){
+        if (needsWebInk(Build.MODEL, Build.VERSION.SDK_INT)) {
+            nativeInkFallbackReason = "redmi_23129ra5fl_android13";
+            nativeInkStartupPrefs().edit().remove("pending").apply();
+            android.util.Log.i("PermutaInk", "Web ink: " + nativeInkFallbackReason);
+            return;
+        }
         if(Build.VERSION.SDK_INT<29)return;
         nativeInkRoot=root;nativeInkChildStart=root.getChildCount();
         // A previous process died before the first stable frame. Recover for ONE launch.

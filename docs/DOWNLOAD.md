@@ -1,13 +1,14 @@
-# Permuta Openboard 1.2.2
+# Permuta Openboard 1.2.1
 
-Ao selecionar ou mover um polígono, os ângulos acompanham a figura. Os números aparecem em preto ou branco, com contorno para facilitar a leitura sobre o preenchimento.
+Correção do menu de formas para Windows, Android e Linux.
 
-A opção **Mostrar ângulos na seleção** volta a ficar ativa para quem tinha os ângulos ocultos na configuração antiga. Para ocultar os valores, desmarque essa opção em Formas.
+- Ao expandir **Mais formas**, a grade permanece na mesma posição e rola verticalmente.
+- **Triângulo por ângulos** fica oculto enquanto a lista está expandida e volta ao recolher.
+- **Menos formas** fica logo abaixo da área rolável.
+- Corrigida a fragmentação em colunas quando o quadro de nota ou rascunho está em meia tela.
 
-## Como atualizar
+A versão 1.2.1 mantém as funções da 1.2.0, incluindo exportação SVG, encaixe opcional de ângulos e melhorias de notas e geometria.
 
-- **Android** — instale o APK sobre a versão anterior, sem desinstalar.
-- **Windows** — extraia o ZIP completo e preserve a pasta de dados.
-- **Linux** — extraia o ZIP e execute `sh "Abrir Permuta.sh"`.
+## Downloads
 
-O ZIP de código-fonte é para desenvolvimento. Os arquivos de instalação estão abaixo.
+Windows: extraia o ZIP completo e abra Permuta Openboard.exe; preserve os dados ao atualizar. Android: instale o APK sobre a versão anterior, sem desinstalar. Linux: extraia o ZIP e execute `sh "Abrir Permuta.sh"`.
