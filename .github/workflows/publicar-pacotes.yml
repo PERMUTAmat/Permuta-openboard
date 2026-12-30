@@ -80,22 +80,31 @@ jobs:
           foreach ($name in $sums.Keys) {
             if ((Get-FileHash (Join-Path $backup $name)).Hash.ToLower() -ne $sums[$name]) { throw "Backup incorreto: $name" }
           }
+          $source = @(Get-ChildItem -Path . -Recurse -File -Filter '*1.2.2.zip' | Where-Object { $_.Name -match 'Fonte|Source' })
+          if ($source.Count -ne 1) {
+            Get-ChildItem -Path . -Recurse -File -Filter '*.zip' | Select-Object FullName
+            throw 'Confira o arquivo de fontes'
+          }
+          $outputDir = Join-Path $env:RUNNER_TEMP 'downloads-122'
+          New-Item -Type Directory -Path $outputDir | Out-Null
+          Copy-Item '.release/Android.apk' (Join-Path $outputDir $names[0])
+          Copy-Item $source[0].FullName (Join-Path $outputDir $names[1])
           $sums.Remove('SHA256SUMS.txt')
           foreach ($name in $names[0..1]) {
-            $sums[$name] = (Get-FileHash "Compartilhar/$name").Hash.ToLower()
+            $sums[$name] = (Get-FileHash "$outputDir/$name").Hash.ToLower()
           }
           if ($sums[$names[0]] -ne $manifest.androidSha256) { throw 'APK divergente' }
           $lines = foreach ($name in $sums.Keys) { "$($sums[$name])  $name" }
-          Set-Content -Path 'Compartilhar/SHA256SUMS.txt' -Value $lines -Encoding ascii
+          Set-Content -Path "$outputDir/SHA256SUMS.txt" -Value $lines -Encoding ascii
           $done = @()
           try {
             foreach ($name in $names) {
               $done += $name
-              gh release upload v1.2.2 "Compartilhar/$name" --clobber
+              gh release upload v1.2.2 "$outputDir/$name" --clobber
               if ($LASTEXITCODE) { throw "Falha no envio: $name" }
               $assets = (gh api 'repos/{owner}/{repo}/releases/504131611' | ConvertFrom-Json).assets
               $digest = ($assets | Where-Object name -eq $name).digest
-              if ($digest -ne "sha256:$((Get-FileHash "Compartilhar/$name").Hash.ToLower())") { throw "Hash incorreto: $name" }
+              if ($digest -ne "sha256:$((Get-FileHash "$outputDir/$name").Hash.ToLower())") { throw "Hash incorreto: $name" }
             }
           } catch {
             foreach ($name in $done) {

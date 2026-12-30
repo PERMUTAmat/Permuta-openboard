@@ -2,5 +2,6 @@
   "version": "1.2.2",
   "channel": "stable",
   "androidSha256": "f451ccf82e2d7284a5633ada7c0eb6d01e5f210bd80d1b14d60c1b58d8168996",
-  "regressionSuite": "38/38 Windows+Android"
+  "regressionSuite": "38/38 Windows+Android",
+  "androidCompatibility": "23129RA5FL / Android 13"
 }
