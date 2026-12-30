@@ -36,7 +36,7 @@ class LinuxPackagingTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp);(root/'Linux').mkdir();(root/'Android').mkdir()
    (root/'Android/AndroidManifest.xml').write_text('<manifest android:versionName="0.0.1"/>')
-   for name in ['index.html','library-save.js','LICENSE-PDFLib.txt','app.js','geometry.js','style.css','update-check.js','file-gallery.js','pdf-pages.js','pdf-sources.js','pdf-study.js','pdf-split.js','icone-permuta.png','LICENSE','LICENSE-MathJax.txt']:(root/name).write_bytes(b'test\r\n')
+   for name in ['index.html','library-save.js','app.js','geometry.js','style.css','update-check.js','file-gallery.js','pdf-pages.js','pdf-sources.js','pdf-study.js','pdf-split.js','icone-permuta.png','LICENSE','LICENSE-MathJax.txt','LICENSE-PDFLib.txt']:(root/name).write_bytes(b'test\r\n')
    for name in ['permuta.py','LEIA-ME.txt']:(root/'Linux'/name).write_bytes(b'test\r\n')
    (root/'Linux/Abrir Permuta.sh').write_bytes(b'#!/bin/sh\r\nexit 0\r\n')
    (root/'Linux/Empacotar.py').write_bytes((ROOT/'Linux/Empacotar.py').read_bytes())

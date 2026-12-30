@@ -242,3 +242,22 @@ input[type=range]::-webkit-slider-thumb{transition:none}
 
 /* The Reels recording area has a fixed 9:16 viewport; ordinary stages are unchanged. */
 #editor.reels-frame{background:#d5dad7}
+
+.geometry-picker:not(.expanded)>.shape-extra{display:none}.geometry-picker.expanded{max-height:none;overflow:visible;grid-auto-rows:minmax(52px,auto)}.shape-expand{width:100%;margin:8px 0}
+
+.angle-lock-buttons{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}.angle-lock-button{position:absolute;width:20px;height:20px;min-width:0;min-height:0;padding:3px;border:1px solid #56796c;border-radius:5px;background:#fff;color:#234c3f;box-shadow:0 0 0 1px #fff;pointer-events:auto;touch-action:manipulation}.angle-lock-button svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6}.angle-lock-button svg circle{fill:currentColor;stroke:none}
+
+.angle-lock-button[aria-pressed="false"]{color:#63756c;border-style:dashed}
+
+/* One scroll owner keeps expanded SVG thumbnails visible in narrow study panes. */
+#studyNoteWindow #properties .geometry-layout{align-items:start}
+#studyNoteWindow #properties .geometry-picker{min-height:0;flex-shrink:0;overflow:visible;max-height:none}
+.study-notes-dialog header{align-items:flex-start;gap:12px;margin-bottom:18px;min-height:40px}
+.study-notes-dialog header h2{margin:0;align-self:center}
+.study-notes-dialog header>button{flex:none;align-self:flex-start;margin:0;position:static}
+.study-notes-dialog>input{display:block;margin-top:0}
+.study-notes-actions{padding-top:16px;display:flex;justify-content:flex-end}
+#modal.new-board-dialog #modalForm{display:flex;flex-direction:column}
+#modal.new-board-dialog .dialog-actions{order:-1;position:sticky;top:0;z-index:2;background:#fff;margin:0 44px 16px 0;padding:6px 0;flex:none}
+
+.shape-scroll-hint{display:none;font-size:12px;line-height:1.5;color:#397969;margin:6px 0 12px}#studyNoteWindow:not(.note-fullscreen) .shape-expand[aria-expanded="true"]+.shape-scroll-hint{display:block}

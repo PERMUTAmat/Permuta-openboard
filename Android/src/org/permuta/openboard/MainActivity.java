@@ -37,7 +37,28 @@ public class MainActivity extends Activity {
     private static final String HOST="appassets.androidplatform.net";
 
     public interface InkPresenter {boolean present(String json);void finish(String id);void cancel();default String diagnostics(){return "{}";}default void configure(String json){}}
-    private InkPresenter inkPresenter;
+    private volatile InkPresenter inkPresenter;
+    private FrameLayout nativeInkRoot;
+    private int nativeInkChildStart;
+    private boolean nativeInkAttemptStarted;
+    private volatile String nativeInkFallbackReason="";
+    private SharedPreferences nativeInkStartupPrefs(){return getSharedPreferences("native-ink-startup",MODE_PRIVATE);}
+    private void initializeNativeInk(FrameLayout root){
+        if(Build.VERSION.SDK_INT<29)return;
+        nativeInkRoot=root;nativeInkChildStart=root.getChildCount();
+        // A previous process died before the first stable frame. Recover for ONE launch.
+        if(nativeInkStartupPrefs().getBoolean("pending",false)){nativeInkFallbackReason="previous_startup_incomplete";nativeInkStartupPrefs().edit().putBoolean("pending",false).commit();android.util.Log.w("PermutaInk","Compatibility startup after incomplete native initialization");return;}
+        nativeInkStartupPrefs().edit().putBoolean("pending",true).commit();nativeInkAttemptStarted=true;
+        try{inkPresenter=(InkPresenter)Class.forName("org.permuta.openboard.NativeInkPreview").getConstructor(Activity.class,WebView.class,FrameLayout.class).newInstance(this,web,root);}
+        catch(Throwable error){disableNativeInk("initialization_failed",error);}
+    }
+    private void nativeInkStartupSucceeded(){if(!nativeInkAttemptStarted)return;web.postDelayed(()->{if(libraryStartupReady){nativeInkStartupPrefs().edit().putBoolean("pending",false).apply();nativeInkAttemptStarted=false;}},3000);}
+    private void disableNativeInk(String reason,Throwable error){
+        nativeInkFallbackReason=reason;final InkPresenter failed=inkPresenter;inkPresenter=null;
+        nativeInkStartupPrefs().edit().putBoolean("pending",false).apply();nativeInkAttemptStarted=false;
+        android.util.Log.e("PermutaInk","Native preview disabled: "+reason,error);
+        runOnUiThread(()->{try{if(failed!=null)failed.cancel();}catch(Throwable ignored){}if(nativeInkRoot!=null)while(nativeInkRoot.getChildCount()>nativeInkChildStart)nativeInkRoot.removeViewAt(nativeInkRoot.getChildCount()-1);if(web!=null){web.evaluateJavascript("window.__nativeInkExperiment&&window.__nativeInkExperiment.stop()",null);web.invalidate();}});
+    }
     private WebView web;
     private volatile boolean libraryStartupReady=false;
     private volatile boolean penShortcutsActive=false;
@@ -167,9 +188,9 @@ public class MainActivity extends Activity {
 
         web=new WebView(this);if(Build.VERSION.SDK_INT>=33){web.setAutoHandwritingEnabled(false);root.setAutoHandwritingEnabled(false);}root.addView(web,new FrameLayout.LayoutParams(-1,-1));WebView.setWebContentsDebuggingEnabled(true);setContentView(root);
         web.getViewTreeObserver().addOnPreDrawListener(()->libraryStartupReady);
-        web.postDelayed(()->{if(!libraryStartupReady){libraryStartupReady=true;web.invalidate();}},15000);
+        web.postDelayed(()->{if(!libraryStartupReady){if(inkPresenter!=null)disableNativeInk("startup_timeout",null);libraryStartupReady=true;web.invalidate();}},15000);
 
-        if(Build.VERSION.SDK_INT>=29)try{inkPresenter=(InkPresenter)Class.forName("org.permuta.openboard.NativeInkPreview").getConstructor(Activity.class,WebView.class,FrameLayout.class).newInstance(this,web,root);}catch(ClassNotFoundException ignored){}catch(Throwable error){android.util.Log.e("PermutaInk","Native preview disabled",error);}
+        initializeNativeInk(root);
 
         WebSettings settings=web.getSettings();
 
@@ -335,7 +356,7 @@ if(path!=null&&(path.startsWith("/recent-image/")||path.startsWith("/recent-thum
 
     public class StorageBridge {
         @JavascriptInterface public boolean isLibraryReady(){return libraryStartupReady;}
-        @JavascriptInterface public void libraryReady(){runOnUiThread(()->web.postVisualStateCallback(1,new WebView.VisualStateCallback(){@Override public void onComplete(long requestId){libraryStartupReady=true;web.invalidate();}}));}
+        @JavascriptInterface public void libraryReady(){runOnUiThread(()->web.postVisualStateCallback(1,new WebView.VisualStateCallback(){@Override public void onComplete(long requestId){libraryStartupReady=true;web.invalidate();nativeInkStartupSucceeded();}}));}
 
         @JavascriptInterface public boolean beginExportChunks(String token){if(token==null||!token.matches("[a-zA-Z0-9_-]{1,80}"))return false;try{File file=new File(getCacheDir(),"export-"+token+".tmp");try(FileOutputStream out=new FileOutputStream(file)){out.flush();}exportChunks.put(token,file);return true;}catch(Exception ex){return false;}}
         @JavascriptInterface public boolean appendExportChunks(String token,String data){try{File file=exportChunks.get(token);if(file==null)return false;byte[] bytes=Base64.decode(data,Base64.DEFAULT);if(file.length()+bytes.length>2147483647L)return false;try(FileOutputStream out=new FileOutputStream(file,true)){out.write(bytes);}return true;}catch(Exception ex){return false;}}
@@ -371,7 +392,8 @@ if(path!=null&&(path.startsWith("/recent-image/")||path.startsWith("/recent-thum
         }}
 
         @JavascriptInterface public boolean hasNativeInkPreview(){return inkPresenter!=null;}
-        @JavascriptInterface public boolean presentInk(String json){return inkPresenter!=null&&inkPresenter.present(json);}
+        @JavascriptInterface public String nativeInkFallbackReason(){return nativeInkFallbackReason;}
+        @JavascriptInterface public boolean presentInk(String json){final InkPresenter presenter=inkPresenter;if(presenter==null)return false;try{return presenter.present(json);}catch(Throwable error){disableNativeInk("presentation_failed",error);return false;}}
         @JavascriptInterface public void finishInk(String id){if(inkPresenter!=null)inkPresenter.finish(id);}
         @JavascriptInterface public void cancelInk(){if(inkPresenter!=null)inkPresenter.cancel();}
         @JavascriptInterface public String inkDiagnostics(){return inkPresenter==null?"{}":inkPresenter.diagnostics();}
@@ -403,7 +425,7 @@ if(path!=null&&(path.startsWith("/recent-image/")||path.startsWith("/recent-thum
 
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==104&&galleryFolderToken!=null){String token=galleryFolderToken;galleryFolderToken=null;if(result==RESULT_OK&&data!=null&&data.getData()!=null){try{Uri tree=data.getData();getContentResolver().takePersistableUriPermission(tree,Intent.FLAG_GRANT_READ_URI_PERMISSION);String old=getPreferences(MODE_PRIVATE).getString("galleryTree","");getPreferences(MODE_PRIVATE).edit().putString("galleryTree",tree.toString()).putString("galleryMode","folder").apply();galleryFiles.clear();galleryMimes.clear();if(!old.isEmpty()&&!old.equals(tree.toString()))try{getContentResolver().releasePersistableUriPermission(Uri.parse(old),Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}loadGalleryFolder(token,0);}catch(Exception ex){JSONObject reply=new JSONObject();try{reply.put("error","Autorize uma pasta acessível pelo seletor do Android.");}catch(Exception ignored){}galleryResult(token,reply);}}else{JSONObject reply=new JSONObject();try{reply.put("cancelled",true);}catch(Exception ignored){}galleryResult(token,reply);}}if(request==101&&chooser!=null){Uri[] chosen=null;if(result==RESULT_OK&&data!=null){if(data.getClipData()!=null){android.content.ClipData clips=data.getClipData();chosen=new Uri[clips.getItemCount()];for(int i=0;i<chosen.length;i++)chosen[i]=clips.getItemAt(i).getUri();}else if(data.getData()!=null)chosen=new Uri[]{data.getData()};}chooser.onReceiveValue(chosen);chooser=null;}if(request==102&&pendingExportFile!=null){File file=pendingExportFile;pendingExportFile=null;if(result==RESULT_OK&&data!=null){Uri target=data.getData();new Thread(()->{try(InputStream input=new FileInputStream(file);OutputStream output=getContentResolver().openOutputStream(target)){if(output==null)throw new IOException();byte[] buffer=new byte[65536];int n;while((n=input.read(buffer))!=-1)output.write(buffer,0,n);message("Arquivo salvo.");}catch(Exception ex){message("Falha ao salvar o arquivo.");}finally{file.delete();}},"Permuta-export-stream").start();}else file.delete();return;}if(request==102){byte[] bytes=exportBytes;exportBytes=null;if(result==RESULT_OK&&data!=null&&bytes!=null){Uri uri=data.getData();new Thread(()->{try(OutputStream out=getContentResolver().openOutputStream(uri)){if(out==null)throw new IOException();out.write(bytes);message("Arquivo salvo.");}catch(Exception e){message("Falha ao salvar o arquivo.");}},"Permuta-export").start();}}}
 
-    @Override protected void onPause(){if(inkPresenter!=null)inkPresenter.cancel();heldPenKeys.clear();flushPenMotion();penContactActive=false;resetTwoFingerTap();web.evaluateJavascript("window.permutaNativePenContact&&window.permutaNativePenContact(false)",null);if(lastPenButton)setPenButtonState(false);web.evaluateJavascript("if(typeof persist==='function')persist(true)",null);super.onPause();}
+    @Override protected void onPause(){try{if(inkPresenter!=null)inkPresenter.cancel();}catch(Throwable error){disableNativeInk("pause_failed",error);}if(isFinishing()&&libraryStartupReady){nativeInkStartupPrefs().edit().putBoolean("pending",false).apply();}heldPenKeys.clear();flushPenMotion();penContactActive=false;resetTwoFingerTap();web.evaluateJavascript("window.permutaNativePenContact&&window.permutaNativePenContact(false)",null);if(lastPenButton)setPenButtonState(false);web.evaluateJavascript("if(typeof persist==='function')persist(true)",null);super.onPause();}
 
     private void handleBack(){web.evaluateJavascript("window.permutaAndroidBack?window.permutaAndroidBack():false",null);}
 

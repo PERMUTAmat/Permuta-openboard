@@ -20,6 +20,9 @@ const fullCases = [
   ['critical-integration', '--critical-integration'],
   ['canvas-stability','--canvas-stability'],
   ['geometry-grid','--geometry-grid'],
+  ['pane-menus','--pane-menus'],
+  ['angle-lock','--angle-lock'],
+  ['svg-angle','--svg-angle'],
   ['paper-sharpness','--paper-sharpness'],
   ['desktop-pen-cursor','--desktop-pen-cursor'],
   ['new-board-defaults','--new-board-defaults'],
@@ -99,6 +102,7 @@ function runCase(bundle, [name, flag, ...extraFlags]) {
 }
 
 async function main() {
+  require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'navigation-coverage.cjs')],{stdio:'inherit',windowsHide:true});
   const options = parseArgs(process.argv.slice(2));
   if (!fs.existsSync(runner)) throw new Error(`Browser runner not found: ${runner}`);
   const cases = options.quick ? fullCases.filter(([name]) => quickNames.has(name)) : fullCases;
