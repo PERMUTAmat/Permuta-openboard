@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
-  "channel": "stable",
-  "androidSha256": "0d92b52137c21d345969ecb6d7a8cba635f5dc4252c09e4c3142b025dc3ef1b2"
+  "version": "1.2.1",
+  "androidSha256": "151ed66c8501de490a0aba8ce43a0b5e66b31652944ba2aadd66d7cb60dffa2b",
+  "channel": "stable"
 }

@@ -260,4 +260,11 @@ input[type=range]::-webkit-slider-thumb{transition:none}
 #modal.new-board-dialog #modalForm{display:flex;flex-direction:column}
 #modal.new-board-dialog .dialog-actions{order:-1;position:sticky;top:0;z-index:2;background:#fff;margin:0 44px 16px 0;padding:6px 0;flex:none}
 
-.shape-scroll-hint{display:none;font-size:12px;line-height:1.5;color:#397969;margin:6px 0 12px}#studyNoteWindow:not(.note-fullscreen) .shape-expand[aria-expanded="true"]+.shape-scroll-hint{display:block}
+
+/* Disable multicol fragmentation entirely: column-count:1 still creates overflow columns. */
+#properties[data-context="shape"]{columns:auto;column-count:auto;column-width:auto;overflow-x:hidden;overflow-y:auto}
+#properties[data-context="shape"] .geometry-layout{display:grid;grid-auto-flow:row;min-width:0;width:100%}
+.shape-picker-scroll{min-width:0;width:100%;max-width:100%;overflow:visible}
+.shape-picker-scroll.expanded{max-height:clamp(120px,calc(100dvh - 430px),300px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+.shape-picker-scroll .geometry-picker{margin-bottom:0;min-width:0;width:100%;break-inside:auto}
+.shapes-expanded>.angle-triangle-action{display:none!important}
