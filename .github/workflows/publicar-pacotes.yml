@@ -60,10 +60,10 @@ jobs:
           if ($LASTEXITCODE) { throw 'Falha ao montar pacotes' }
           python 'Linux/Empacotar.py'
           if ($LASTEXITCODE) { throw 'Falha ao montar Linux' }
-      - name: Publicar 1.2.1 estavel e preservar historico
+      - name: Publicar 1.2.2 estavel e preservar historico
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.2.1 --latest --target "${{ github.sha }}" --title "Permuta Openboard 1.2.1" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-1.2.1.apk' 'Compartilhar/Permuta-Openboard-Windows-1.2.1.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-1.2.1.zip' 'Compartilhar/Permuta-Openboard-Linux-1.2.1.zip' 'Compartilhar/SHA256SUMS.txt'
+          gh release create v1.2.2 --latest --target "${{ github.sha }}" --title "Permuta Openboard 1.2.2" --notes-file 'docs/DOWNLOAD.md' 'Compartilhar/Permuta-Openboard-Android-1.2.2.apk' 'Compartilhar/Permuta-Openboard-Windows-1.2.2.zip' 'Compartilhar/Permuta-Openboard-Codigo-Fonte-1.2.2.zip' 'Compartilhar/Permuta-Openboard-Linux-1.2.2.zip' 'Compartilhar/SHA256SUMS.txt'
           if ($LASTEXITCODE) { throw 'Confira se a release ja existe antes de repetir.' }
