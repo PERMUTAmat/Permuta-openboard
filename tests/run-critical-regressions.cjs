@@ -11,6 +11,10 @@ const resultPath = path.join(testsDir, '.critical-regression-results.json');
 const fullCases = [
   ['pen-contact', '--pen-contact'],
   ['cursor-laser', '--cursor-laser'],
+  ['pdf-focus','--pdf-focus','--tablet'],
+  ['private-gallery-side','--private-gallery','--tablet'],
+  ['toolbar-prefs','--toolbar-prefs'],
+  ['toolbar-prefs-compact','--toolbar-prefs','--tablet'],
   ['shape-menu', '--shape-menu'],
   ['shape-menu-compact', '--shape-menu', '--tablet'],
   ['shape-centers', '--shape-centers'],

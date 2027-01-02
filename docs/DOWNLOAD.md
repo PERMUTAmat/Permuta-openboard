@@ -1,13 +1,10 @@
-# Permuta Openboard 1.2.1
+# Permuta Openboard 1.2.3 — Barra lateral e modo foco
 
-Correção do menu de formas para Windows, Android e Linux.
-
-- Ao expandir **Mais formas**, a grade permanece na mesma posição e rola verticalmente.
-- **Triângulo por ângulos** fica oculto enquanto a lista está expandida e volta ao recolher.
-- **Menos formas** fica logo abaixo da área rolável.
-- Corrigida a fragmentação em colunas quando o quadro de nota ou rascunho está em meia tela.
-
-A versão 1.2.1 mantém as funções da 1.2.0, incluindo exportação SVG, encaixe opcional de ângulos e melhorias de notas e geometria.
+- Escolha as ferramentas visíveis em **Configurações → Ferramentas**. Na barra lateral, os comandos do topo ficam à esquerda e se distribuem em colunas conforme a altura da tela.
+- Defina uma seleção própria de ferramentas para o modo foco. No PDF, a página fica centralizada e os botões Rascunho e Notas aparecem à direita. Você pode ocultar só os botões ou também os marcadores das notas.
+- A lista de miniaturas volta à página em estudo ao fechar notas e rascunhos, sair do foco ou reabrir o PDF.
+- Com a barra lateral, o menu Arquivos abre mais acima e mantém os botões inferiores visíveis.
+- No Android, inclui a correção da tela preta do Redmi Note 13 4G (23129RA5FL) com Android 13.
 
 ## Downloads
 

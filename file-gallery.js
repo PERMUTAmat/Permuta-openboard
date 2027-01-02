@@ -35,7 +35,18 @@
  async function insert(file,destination){if(!book)return;if(file.type==='application/pdf'||/\.pdf$/i.test(file.name))return importDocumentFile(file,true);if(/\.(permuta|json)$/i.test(file.name))return importDocumentFile(file);return insertImageFile(file,destination)}
  async function open(){if(!book||!editable())return;if(prefs.mode==='native'){imageInsertContext=captureInsertContext();$('#imageInput').click();return}if(panel){close();return}
   const element=document.createElement('aside');element.id='fileGallery';element.className='floating';element.setAttribute('role','dialog');element.setAttribute('aria-label','Arquivos da pasta escolhida');element.innerHTML='<header><strong>Arquivos</strong><span><button type="button" data-gallery-settings aria-label="Configurar pasta da galeria" title="Escolher pasta e modo">⚙</button><button type="button" data-gallery-close aria-label="Fechar galeria">×</button></span></header><p class="gallery-folder-label"></p><div class="private-file-grid" aria-live="polite"></div><footer><button type="button" data-gallery-all>Galeria do aparelho</button><button type="button" data-gallery-pdf>Abrir PDF</button></footer>';
-  document.body.append(element);const anchor=$('[data-tool="image"]')?.getBoundingClientRect();element.style.left=Math.max(10,Math.min(innerWidth-350,(anchor?.left||180)-140))+'px';element.style.top=Math.min(innerHeight-250,(anchor?.bottom||70)+8)+'px';
+  document.body.append(element);
+  const dock=$('#editor[data-bar="side"] #toolDock');
+  if(dock){
+   // Keep the panel in view as thumbnails load, even when the image button is near the bottom.
+   element.style.left=Math.max(10,Math.min(innerWidth-element.offsetWidth-10,dock.getBoundingClientRect().right+8))+'px';
+   element.style.top='50%';
+   element.style.transform='translateY(-50%)';
+  }else{
+   const anchor=$('[data-tool="image"]')?.getBoundingClientRect();
+   element.style.left=Math.max(10,Math.min(innerWidth-350,(anchor?.left||180)-140))+'px';
+   element.style.top=Math.min(innerHeight-250,(anchor?.bottom||70)+8)+'px';
+  }
   if(!window.PermutaAndroid)element.querySelector('[data-gallery-all]').textContent='Abrir arquivos';const state=panel={element,book,layer:currentLayer(),urls:[],offset:0,loading:false,hasMore:false};element.querySelector('[data-gallery-close]').onclick=close;element.querySelector('[data-gallery-settings]').onclick=()=>sourceChooser();element.querySelector('[data-gallery-all]').onclick=()=>{imageInsertContext=captureInsertContext(state.book,state.layer);close();$('#imageInput').click()};element.querySelector('[data-gallery-pdf]').onclick=()=>{close();$('#pdfInput').click()};
   const grid=element.querySelector('.private-file-grid');state.refresh=async(append=false)=>{if(state.loading)return;state.loading=true;if(!append){state.offset=0;grid.textContent='Carregando imagens…'}let result;try{result=await readFolder(append?state.offset:0)}catch{result={error:'Não foi possível ler a pasta. Escolha-a novamente.'}}state.loading=false;if(panel!==state)return;if(!append)grid.replaceChildren();element.querySelector('.gallery-folder-label').textContent=result.name||'Somente a pasta autorizada';
    if(result.needsFolder||result.needsPermission||result.needsAlbumPermission||result.error){const note=document.createElement('p');note.textContent=result.error||(result.needsPermission?'Autorize novamente a pasta escolhida.':'Escolha uma pasta ou álbum para Inserir imagem. Altere quando quiser nas configurações.');const button=document.createElement('button');button.type='button';button.textContent=result.needsPermission?'Alterar origem':'Escolher pasta ou álbum';button.onclick=()=>sourceChooser();grid.append(note,button);return}

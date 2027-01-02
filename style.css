@@ -268,3 +268,126 @@ input[type=range]::-webkit-slider-thumb{transition:none}
 .shape-picker-scroll.expanded{max-height:clamp(120px,calc(100dvh - 430px),300px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
 .shape-picker-scroll .geometry-picker{margin-bottom:0;min-width:0;width:100%;break-inside:auto}
 .shapes-expanded>.angle-triangle-action{display:none!important}
+
+/* Barra de ferramentas e modo foco */
+.bar-options {color:#31483f;font-size:14px}
+.bar-options p {margin:8px 0 20px;color:#63786e;line-height:1.5;font-size:13px}
+.bar-options h4 {margin:0 0 10px;font-size:14px;font-weight:600}
+.bar-options input,.tool-visibility input {accent-color:#397969;width:17px;height:17px;flex:none;margin:0}
+.bar-layout {display:flex;flex-wrap:wrap;gap:8px;padding:0;border:0;margin:0;min-width:0}
+.bar-layout legend {font-weight:600;margin-bottom:12px}
+.bar-layout label,.focus-switch,.bar-choice {display:flex;align-items:center;gap:10px;cursor:pointer}
+.bar-layout label,.focus-switch {padding:12px 14px;border:1px solid #dce5e0;border-radius:10px;flex:1}
+.bar-layout label:has(:checked),.focus-switch:has(:checked) {border-color:#397969;background:#ebf4ef;color:#225f4c}
+.bar-options-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:0 22px}
+.bar-choice {min-height:42px;border-bottom:1px solid #edf0ed;font-size:13px;padding:6px 0}
+.bar-choice:has(:checked) {color:#21654f}
+#properties .tool-visibility {display:flex;align-items:flex-end;flex-direction:column;grid-column:1/-1;gap:4px;font-size:13px;font-weight:400;letter-spacing:normal;line-height:1.4;text-align:right;margin:14px 0 0 auto;padding:12px 0 0;border-top:1px solid #e5ebe7;break-inside:avoid;width:100%;flex:none;white-space:normal}
+#properties .tool-visibility label {display:flex;align-items:center;gap:8px;cursor:pointer}
+#properties .tool-visibility small {font-size:11px;color:#63746b}
+#editor #toolDock {position:absolute;display:flex;align-items:center;box-sizing:border-box;gap:3px;background:white;border:1px solid #d6e3dd;border-radius:16px;box-shadow:0 5px 22px #163e3021,0 1px 4px #163e3012;z-index:36;max-width:calc(100% - 16px);max-height:calc(100% - var(--dock-top,8px) - 8px);padding:5px;color:#36594e;pointer-events:auto}
+#editor #toolDock #tools {position:static!important;transform:none!important;margin:0!important;max-width:none!important;width:max-content!important;height:auto!important;max-height:none!important;min-height:0!important;min-width:0!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;flex-wrap:nowrap!important;overflow:auto!important;overscroll-behavior:contain;border:0!important;padding:2px!important;box-shadow:none!important;background:transparent!important;scrollbar-width:thin;scrollbar-color:#649686 transparent}
+#editor #toolDock #tools>* {flex-shrink:0}
+#editor #toolDock #tools>button[data-tool] {width:40px!important;height:40px!important;min-width:40px!important;padding:7px!important;margin:0!important}
+#editor #toolDock #tools>button[data-tool]::before {display:none}
+#toolDock .bar-grip,#toolDock .bar-settings {display:grid;place-items:center;flex:none;color:#416d5e;border:0;padding:0;min-height:38px;width:36px;background:transparent;border-radius:10px}
+#toolDock .bar-grip {width:27px;cursor:grab;touch-action:none;color:#729386}
+#toolDock .bar-grip:active {cursor:grabbing}
+#toolDock .bar-settings svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6}
+#toolDock .bar-settings:hover,#toolDock .bar-grip:hover {background:#e6f1eb}
+#editor:not(.focus-mode) #toolDock .bar-settings,#editor[data-bar=side] #toolDock .bar-grip {display:none}
+#editor:not([data-bar=top]) #properties:not([hidden]) {max-height:calc(100% - 16px)!important;max-width:calc(100% - 16px)!important;overflow-y:auto!important;transform:none!important;z-index:42!important}
+#editor[data-bar=side] #properties:not([hidden]) {max-width:calc(100% - var(--side-width) - 16px)!important}
+#editor.focus-mode .editor-head,#editor.focus-mode #desktopBoardTabs,#editor.focus-mode .head-actions,#editor.focus-mode>.bottom-left,#editor.focus-mode>.bottom-right,#editor.focus-mode #studySidebar,#editor.focus-mode #studySidebarToggle,#editor.focus-mode #studyScrollRail {display:none!important}
+#editor.focus-mode #stage,#studyNoteWindow #editor:not([data-bar=top]) #stage {top:0!important}
+#editor.focus-mode #toolDock #tools .history-controls:not(.bar-hidden) {display:flex!important}
+#editor.focus-mode #toolDock #tools:has(>button.active) button.active {background:#e2f0e9;color:#236852}
+#editor:not([data-bar=top]) #toolDock #tools .quick-colors {display:flex;flex:none}
+#editor:not([data-bar=top]) #toolDock #tools .quick-thickness {flex:none}
+#editor:not([data-bar=top]) #toolDock #tools .bar-hidden {display:none!important}
+#editor[data-bar=top] #tools .bar-hidden {display:none!important}
+#editor[data-bar=top] #tools .history-controls:has(.bar-hidden) {width:auto}
+@media(max-width:700px){
+ .bar-options-grid {grid-template-columns:1fr 1fr;gap:0 12px}
+ .bar-layout label {padding:10px 8px}
+ .bar-choice {font-size:12px}
+}
+
+/* Keep the header and the bottom of each tool menu reachable on small screens. */
+#editor #properties .tool-visibility {column-span:all;width:100%;margin-left:auto;background:white;padding-bottom:4px}
+#editor #toolDock #tools {min-width:0!important;flex:1 1 auto;touch-action:pan-x;scrollbar-width:thin}
+#editor.focus-mode #pageControls,#editor.focus-mode #pageSidebar,#editor.focus-mode #studySideToggle,#editor.focus-mode #studySidebarToggle,#editor.focus-mode #studyScrollRail,#editor.focus-mode #androidBoardTabs {display:none!important}
+#editor #toolDock .bar-grip:focus-visible,#editor #toolDock .bar-settings:focus-visible {outline:2px solid #397969}
+#modal .tool-visibility,.quick-color-menu .tool-visibility,.tip-size-menu .tool-visibility {display:flex;flex-direction:column;align-items:flex-end;margin-top:15px;padding-top:12px;border-top:1px solid #e1e8e4;font-size:12px;gap:4px}
+.tool-visibility small {font-size:11px;line-height:1.4;color:#5b7166}
+.tool-visibility label {display:flex;gap:8px;align-items:center;cursor:pointer}
+.tool-visibility input[type=checkbox] {width:17px;min-width:17px;accent-color:#397969}
+@media (max-width:750px){
+ #editor:not([data-bar=top]) #properties:not([hidden]) {overflow:auto!important;height:auto!important}
+ .bar-options-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+}
+#editor.focus-mode #toolDock .bar-settings {display:grid!important}
+#editor.focus-mode #toolDock #tools:has(.history-controls.bar-hidden):not(:has(>button[data-tool]:not(.bar-hidden),.quick-colors:not(.bar-hidden),.quick-thickness:not(.bar-hidden))) {display:none!important}
+#editor[data-bar=floating] #toolDock #tools {scrollbar-width:thin}
+#editor.focus-mode #toolDock .bar-settings {width:40px;min-height:40px}
+#editor.focus-mode #toolDock #tools .history-controls button {min-width:34px!important}
+#editor:not([data-bar=top]) #properties:not([hidden]) {max-height:calc(100% - 16px)!important}
+#editor[data-bar=floating] #toolDock #tools button {touch-action:pan-x}
+#editor.focus-mode #toolDock #tools:not(:has(>button[data-tool]:not(.bar-hidden),.quick-colors:not(.bar-hidden),.quick-thickness:not(.bar-hidden),.history-controls:not(.bar-hidden))) {display:none!important}
+#editor #properties:has(.tool-visibility) {columns:auto;overflow-x:hidden;overflow-y:auto}
+#editor #properties .property-columns {min-width:0}
+.property-columns-inner>* {break-inside:avoid}
+.property-columns-inner>.panel-label:first-child {column-span:all;margin:0 0 16px}
+.property-columns-inner>.panel-label {display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:1px;margin:8px 0 10px;break-after:avoid}
+.property-columns-inner>input[type=range] {break-before:avoid}
+.property-columns-inner>.tip {display:block;column-span:all;margin-top:12px}
+.property-columns-inner>.rgb {display:none}
+@media(max-width:650px){#editor #properties .property-columns {column-count:1}}
+#studyNoteWindow #editor #properties .property-columns-inner {column-width:244px;column-count:2}
+
+#editor #properties:has(>.property-columns):not([hidden]) {display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;gap:0}
+#editor #properties .property-columns {flex:1 1 auto;overflow-y:auto;overflow-x:hidden;column-count:auto;min-height:0}
+#editor #properties .property-columns-inner {column-count:2;column-gap:28px}
+@media(max-width:650px){#editor #properties .property-columns-inner{column-count:1}}
+#editor #properties .tool-visibility {margin-top:12px;flex:none}
+
+.focus-pdf {margin-top:20px}
+.focus-pdf label {flex:1 1 100%}
+#editor.focus-mode:not([data-focus-notes=show]) :is(#studyScratchArrow,#studyNotesButton),
+#editor.focus-mode[data-focus-notes=hideAll] #studyPins {display:none!important}
+
+/* Let the active buttons fill the dock downwards, then start another column. */
+#editor[data-bar=side] {--side-width:106px}
+#editor[data-bar=side] .editor-head,#editor[data-bar=side] :is(#androidBoardTabs,#desktopBoardTabs) {display:none!important}
+#editor[data-bar=side].side-tabs-open :is(#androidBoardTabs,#desktopBoardTabs) {
+ display:flex!important;top:54px!important;left:var(--side-width)!important;right:8px!important;z-index:45;
+ background:white;box-shadow:0 4px 18px #163e3021;border-radius:10px;height:44px!important;align-items:center
+}
+#editor[data-bar=side].side-tabs-open .editor-head {
+ display:flex!important;position:absolute;top:8px;left:var(--side-width);right:8px;height:46px!important;
+ padding:0 12px!important;border-radius:10px;z-index:45;align-items:center
+}
+#editor[data-bar=side].side-tabs-open .editor-head :is(.mini-logo,.head-actions) {display:none!important}
+#editor[data-bar=side].side-tabs-open .editor-head #bookTitle {display:block!important;max-width:70%;margin:0}
+#editor[data-bar=side] #toolDock #tools #back {font-size:26px}
+#editor[data-bar=side] #stage {left:var(--side-width)!important;top:0!important}
+#editor[data-bar=side] .bottom-left {left:calc(var(--side-width) + 8px)}
+#editor[data-bar=side] #toolDock {
+ top:8px!important;left:5px!important;width:calc(var(--side-width) - 10px);height:calc(100% - 16px);
+ padding:5px;overflow:hidden
+}
+#editor[data-bar=side] #toolDock #tools {
+ display:grid!important;grid-auto-flow:column;grid-auto-columns:42px;grid-template-rows:repeat(var(--side-rows,14),minmax(0,1fr));
+ height:100%!important;width:100%!important;overflow:hidden!important;place-items:center;gap:0!important;padding:0!important
+}
+#editor[data-bar=side] #toolDock #tools :is(.history-controls,.quick-colors,.quick-thickness,.marker-nibs,.head-actions):not(.bar-hidden):not([hidden]) {display:contents!important}
+#editor[data-bar=side] #toolDock #tools .divider {display:none!important}
+#editor[data-bar=side] #toolDock #tools button:not(.bar-hidden):not([hidden]) {
+ width:40px!important;min-width:0!important;min-height:0!important;height:100%!important;max-height:46px!important;
+ margin:0!important;padding:4px!important;position:static!important;display:grid!important;place-items:center;touch-action:manipulation
+}
+#editor[data-bar=side] #toolDock #tools button svg {width:24px;height:24px;max-height:100%}
+#editor[data-bar=side] #toolDock #tools button[data-tool] {order:1}
+#editor[data-bar=side] #toolDock #tools .quick-colors button {order:2}
+#editor[data-bar=side] #toolDock #tools .quick-thickness button {order:3}
+#editor[data-bar=side] #toolDock #tools .head-actions button {order:4}
